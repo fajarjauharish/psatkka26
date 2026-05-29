@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PSAT Koding & KA Kelas 5 – SDN PLOSOBUDEN</title>
+<!--
+╔══════════════════════════════════════════════════════════════╗
+║  APLIKASI CBT PSAT KODING DAN KECERDASAN ARTIFISIAL (KA)    ║
+║  KELAS 5 SD – SDN PLOSOBUDEN                                 ║
+║  Developer : Fajar Jauhari Shefryanto, S.Pd                  ║
+║  Tahun     : 2025/2026                                       ║
+╚══════════════════════════════════════════════════════════════╝
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ════════════════════════════════════
+   CSS VARIABLES & DARK MODE
+════════════════════════════════════ */
+:root {
+  --primary:       #1a6fc4;
+  --primary-dark:  #1255a0;
+  --primary-light: #3b8de0;
+  --secondary:     #7c3aed;   /* ungu – warna khas teknologi/AI */
+  --accent:        #06b6d4;   /* cyan */
+  --accent2:       #f59e0b;
+  --success:       #10b981;
+  --danger:        #ef4444;
+  --warning:       #f59e0b;
+  --bg:            #f0f4ff;
+  --card:          #ffffff;
+  --text:          #1e293b;
+  --text-muted:    #64748b;
+  --border:        #e2eaf5;
+  --shadow:        0 4px 24px rgba(26,111,196,.10);
+  --shadow-lg:     0 8px 40px rgba(26,111,196,.18);
+  --radius:        18px;
+  --radius-sm:     10px;
+  /* question navigator */
+  --q-una:  #e2eaf5;
+  --q-ans:  #1a6fc4;
+  --q-dbt:  #f59e0b;
+  --q-cur:  #7c3aed;
+}
+body.dark {
+  --primary:      #4f9fef;
+  --primary-dark: #3b8de0;
+  --secondary:    #a78bfa;
+  --accent:       #22d3ee;
+  --bg:           #0b1120;
+  --card:         #162032;
+  --text:         #e2eaf5;
+  --text-muted:   #94a3b8;
+  --border:       #1e3050;
+  --shadow:       0 4px 24px rgba(0,0,0,.4);
+  --shadow-lg:    0 8px 40px rgba(0,0,0,.5);
+}
+
+/* ════════════════════════════════════
+   RESET
+════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s;overflow-x:hidden}
+
+/* ════════════════════════════════════
+   LOADING SCREEN
+════════════════════════════════════ */
+#ld-screen{
+  position:fixed;inset:0;z-index:9999;
+  background:linear-gradient(135deg,#1255a0 0%,#1a6fc4 40%,#7c3aed 80%,#06b6d4 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  transition:opacity .6s,visibility .6s;
+}
+#ld-screen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.ld-logo{width:86px;height:86px;border-radius:50%;object-fit:cover;border:4px solid rgba(255,255,255,.6);animation:ldPulse 1.4s ease-in-out infinite;box-shadow:0 0 36px rgba(255,255,255,.3)}
+.ld-title{color:#fff;font-size:1.5rem;font-weight:900;text-align:center;line-height:1.2}
+.ld-sub{color:rgba(255,255,255,.82);font-size:.88rem;font-weight:600}
+.ld-bar-bg{width:210px;height:6px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden}
+.ld-bar{height:100%;background:#fff;border-radius:99px;animation:ldBar 2.3s ease-in-out forwards}
+.ld-icons{display:flex;gap:16px;font-size:1.6rem;animation:ldFloat 2s ease-in-out infinite alternate}
+@keyframes ldPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes ldBar{0%{width:0}100%{width:100%}}
+@keyframes ldFloat{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+
+/* ════════════════════════════════════
+   PAGES
+════════════════════════════════════ */
+.page{display:none;min-height:100vh}
+.page.active{display:flex;flex-direction:column}
+
+/* ════════════════════════════════════
+   LOGIN PAGE
+════════════════════════════════════ */
+#page-login{
+  align-items:center;justify-content:center;padding:24px;
+  background:linear-gradient(145deg,#dbeafe 0%,#ede9fe 45%,#cffafe 100%);
+}
+body.dark #page-login{background:linear-gradient(145deg,#0b1120,#162032)}
+
+.login-card{
+  background:var(--card);border-radius:var(--radius);
+  box-shadow:var(--shadow-lg);padding:44px 40px;
+  width:100%;max-width:440px;animation:slideUp .5s ease;
+}
+.login-hdr{text-align:center;margin-bottom:28px}
+.login-logo{
+  width:78px;height:78px;border-radius:50%;object-fit:cover;
+  border:3px solid var(--primary);margin-bottom:12px;
+  box-shadow:0 4px 16px rgba(26,111,196,.3);
+}
+.school-name{font-size:1.15rem;font-weight:900;color:var(--primary);line-height:1.2}
+.exam-tag{font-size:.85rem;color:var(--text-muted);margin-top:4px;font-weight:700}
+.exam-tag span{background:linear-gradient(90deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-weight:900}
+
+.form-group{margin-bottom:18px}
+.form-label{display:block;font-weight:700;font-size:.9rem;color:var(--text);margin-bottom:6px}
+.form-ctrl{
+  width:100%;padding:12px 16px;border-radius:var(--radius-sm);
+  border:2px solid var(--border);font-family:'Nunito',sans-serif;font-size:1rem;
+  background:var(--bg);color:var(--text);transition:border .2s,box-shadow .2s;outline:none;
+}
+.form-ctrl:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,111,196,.15)}
+.icon-wrap{position:relative}
+.icon-wrap .eye{position:absolute;right:13px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:1.1rem;color:var(--text-muted);user-select:none}
+
+.btn-login{
+  width:100%;padding:14px;border:none;border-radius:var(--radius-sm);
+  background:linear-gradient(135deg,var(--primary),var(--secondary));
+  color:#fff;font-family:'Nunito',sans-serif;font-size:1.05rem;font-weight:900;
+  cursor:pointer;transition:transform .15s,box-shadow .15s;
+  box-shadow:0 4px 18px rgba(124,58,237,.4);letter-spacing:.4px;
+}
+.btn-login:hover{transform:translateY(-2px);box-shadow:0 6px 26px rgba(124,58,237,.52)}
+.btn-login:active{transform:translateY(0)}
+
+.alert-err{
+  background:#fef2f2;border:1.5px solid #fca5a5;color:#b91c1c;
+  border-radius:var(--radius-sm);padding:10px 14px;font-size:.9rem;font-weight:700;
+  display:none;margin-bottom:14px;animation:shake .4s;
+}
+@keyframes shake{0%,100%{transform:translateX(0)}25%,75%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+.dev-tag{text-align:center;margin-top:18px;font-size:.8rem;color:var(--text-muted);font-weight:600}
+
+/* ════════════════════════════════════
+   APP HEADER
+════════════════════════════════════ */
+.app-header{
+  background:linear-gradient(135deg,var(--primary-dark) 0%,var(--primary) 50%,var(--secondary) 100%);
+  color:#fff;padding:0 22px;display:flex;align-items:center;
+  justify-content:space-between;height:58px;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 16px rgba(124,58,237,.3);flex-shrink:0;
+}
+.hdr-brand{display:flex;align-items:center;gap:10px}
+.hdr-logo{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.7)}
+.hdr-title{font-weight:800;font-size:.92rem;line-height:1.2}
+.hdr-title small{display:block;font-weight:500;font-size:.71rem;opacity:.86}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.clock-disp{background:rgba(255,255,255,.18);border-radius:8px;padding:4px 11px;font-size:.88rem;font-weight:700;letter-spacing:1px}
+.btn-ico{background:rgba(255,255,255,.18);border:none;color:#fff;border-radius:8px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.95rem;transition:background .2s}
+.btn-ico:hover{background:rgba(255,255,255,.3)}
+
+/* ════════════════════════════════════
+   INSTRUCTIONS PAGE
+════════════════════════════════════ */
+#page-instructions{background:var(--bg)}
+.instr-body{max-width:800px;margin:0 auto;padding:26px 18px;flex:1}
+.instr-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.instr-hero{background:linear-gradient(135deg,var(--primary),var(--secondary));padding:34px 28px;text-align:center;color:#fff}
+.instr-hero .hero-ico{font-size:3rem;margin-bottom:10px}
+.instr-hero h1{font-size:1.5rem;font-weight:900;margin-bottom:5px}
+.instr-hero p{opacity:.88;font-size:.92rem}
+.instr-content{padding:28px}
+.instr-sec{margin-bottom:22px}
+.instr-sec h3{font-size:.95rem;font-weight:800;color:var(--primary);margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.instr-list{list-style:none;display:flex;flex-direction:column;gap:7px}
+.instr-list li{display:flex;align-items:flex-start;gap:9px;font-size:.9rem;color:var(--text);line-height:1.5}
+.instr-list li::before{content:'✓';color:var(--success);font-weight:900;font-size:.88rem;margin-top:2px;flex-shrink:0}
+.legend-grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:.86rem;font-weight:600}
+.leg-dot{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.73rem;font-weight:900;color:#fff}
+.l-una{background:var(--q-una);color:var(--text-muted)}
+.l-ans{background:var(--q-ans)}
+.l-dbt{background:var(--q-dbt)}
+/* PGK badge */
+.pgk-note{background:linear-gradient(135deg,#fef3c7,#fde68a);border:1.5px solid #fcd34d;border-radius:var(--radius-sm);padding:12px 16px;font-size:.88rem;font-weight:700;color:#92400e;margin-bottom:22px;display:flex;align-items:flex-start;gap:10px}
+.pgk-note .ico{font-size:1.3rem;flex-shrink:0}
+.stu-bar{background:linear-gradient(135deg,#eff6ff,#ede9fe);border-radius:var(--radius-sm);padding:13px 17px;display:flex;align-items:center;gap:11px;border:1.5px solid #c4b5fd;margin-bottom:22px}
+body.dark .stu-bar{background:rgba(124,58,237,.15);border-color:rgba(167,139,250,.3)}
+.stu-av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.3rem;font-weight:900;flex-shrink:0}
+.stu-name{font-weight:800;font-size:.97rem;color:var(--primary)}
+.stu-meta{font-size:.79rem;color:var(--text-muted);font-weight:600}
+.btn-start{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:15px;border:none;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;font-family:'Nunito',sans-serif;font-size:1.07rem;font-weight:900;cursor:pointer;box-shadow:0 4px 20px rgba(124,58,237,.45);transition:transform .15s,box-shadow .15s;letter-spacing:.4px}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 6px 28px rgba(124,58,237,.55)}
+
+/* ════════════════════════════════════
+   EXAM PAGE
+════════════════════════════════════ */
+#page-exam{background:var(--bg)}
+.exam-topbar{background:var(--card);border-bottom:1.5px solid var(--border);padding:9px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;flex-shrink:0}
+.timer-wrap{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.timer-ico{font-size:1.2rem}
+.timer-disp{font-family:'Poppins',sans-serif;font-size:1.45rem;font-weight:700;color:var(--primary);letter-spacing:2px;min-width:76px}
+.timer-disp.warn{color:var(--danger);animation:tBlink .8s infinite}
+@keyframes tBlink{0%,100%{opacity:1}50%{opacity:.4}}
+.prog-sec{flex:1;min-width:150px}
+.prog-lbl{font-size:.76rem;font-weight:700;color:var(--text-muted);margin-bottom:3px}
+.prog-bar-bg{height:7px;background:var(--border);border-radius:99px;overflow:hidden}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--primary),var(--secondary));border-radius:99px;transition:width .4s}
+.motiv-txt{font-size:.78rem;color:var(--text-muted);font-style:italic;flex-shrink:0;display:none}
+@media(min-width:600px){.motiv-txt{display:block}}
+
+.exam-layout{display:flex;flex:1;overflow:hidden;max-height:calc(100vh - 118px)}
+.q-panel{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:16px}
+
+/* Question card */
+.q-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.q-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:7px}
+.q-num-badge{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border-radius:var(--radius-sm);padding:5px 13px;font-weight:900;font-size:.87rem}
+.badges-wrap{display:flex;gap:6px;align-items:center}
+.lvl-badge{border-radius:99px;padding:3px 11px;font-size:.72rem;font-weight:800;letter-spacing:.4px}
+.lvl-LOTS{background:#dcfce7;color:#166534}
+.lvl-MOTS{background:#fef3c7;color:#92400e}
+.lvl-HOTS{background:#fee2e2;color:#991b1b}
+.pgk-badge{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;border-radius:99px;padding:3px 11px;font-size:.72rem;font-weight:800}
+
+.q-img-wrap{margin-bottom:16px;text-align:center;border-radius:var(--radius-sm);overflow:hidden;background:var(--bg);padding:10px;border:1.5px solid var(--border)}
+.q-img-wrap svg{max-width:100%;max-height:200px}
+.img-cap{font-size:.74rem;color:var(--text-muted);margin-top:5px;font-style:italic}
+
+.q-text{font-size:.97rem;line-height:1.72;color:var(--text);font-weight:600;margin-bottom:16px}
+.excerpt{background:linear-gradient(135deg,#eff6ff,#f5f3ff);border-left:4px solid var(--secondary);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:11px 15px;margin:9px 0;font-style:italic;font-size:.91rem;color:#3c1a7a;line-height:1.65}
+body.dark .excerpt{background:rgba(124,58,237,.12);color:#c4b5fd}
+
+/* PGK note banner */
+.pgk-q-note{background:linear-gradient(135deg,#fef3c7,#fde68a);border:1.5px solid #fcd34d;border-radius:var(--radius-sm);padding:8px 14px;font-size:.84rem;font-weight:800;color:#92400e;margin-bottom:14px;display:flex;align-items:center;gap:7px}
+body.dark .pgk-q-note{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.3);color:#fcd34d}
+
+.opts-list{display:flex;flex-direction:column;gap:9px}
+/* PGK: allow multiple selections */
+.opt-item{display:flex;align-items:flex-start;gap:11px;padding:12px 15px;border-radius:var(--radius-sm);border:2px solid var(--border);cursor:pointer;transition:all .2s;background:var(--bg);font-size:.94rem;font-weight:600;line-height:1.5;user-select:none}
+.opt-item:hover{border-color:var(--secondary);background:#f5f3ff;transform:translateX(3px)}
+body.dark .opt-item:hover{background:rgba(124,58,237,.12)}
+.opt-item.selected{border-color:var(--secondary);background:linear-gradient(135deg,#f5f3ff,#ede9fe);color:var(--secondary)}
+body.dark .opt-item.selected{background:rgba(124,58,237,.18)}
+.opt-item.correct{border-color:var(--success);background:#f0fdf4;color:#166534}
+.opt-item.incorrect{border-color:var(--danger);background:#fef2f2;color:#991b1b}
+.opt-letter{width:28px;height:28px;border-radius:50%;flex-shrink:0;background:var(--border);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.83rem;margin-top:1px;transition:background .2s,color .2s}
+.opt-item.selected .opt-letter{background:var(--secondary);color:#fff}
+.opt-item.correct .opt-letter{background:var(--success);color:#fff}
+.opt-item.incorrect .opt-letter{background:var(--danger);color:#fff}
+
+.disc-box{margin-top:14px;background:#fffbeb;border:1.5px solid #fcd34d;border-radius:var(--radius-sm);padding:12px 15px;display:none}
+body.dark .disc-box{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.4)}
+.disc-box.show{display:block;animation:fadeUp .3s}
+.disc-title{font-size:.82rem;font-weight:800;color:#92400e;margin-bottom:5px}
+body.dark .disc-title{color:#fcd34d}
+.disc-txt{font-size:.87rem;color:var(--text);line-height:1.6}
+
+/* Nav buttons */
+.exam-nav{display:flex;gap:9px;flex-wrap:wrap}
+.btn-nav{display:flex;align-items:center;gap:5px;padding:9px 15px;border-radius:var(--radius-sm);border:2px solid transparent;font-family:'Nunito',sans-serif;font-size:.87rem;font-weight:800;cursor:pointer;transition:all .2s}
+.btn-prev{background:var(--bg);border-color:var(--border);color:var(--text)}
+.btn-prev:hover{border-color:var(--primary);color:var(--primary)}
+.btn-next{background:var(--primary);color:#fff;box-shadow:0 2px 10px rgba(26,111,196,.4)}
+.btn-next:hover{background:var(--primary-dark);transform:translateY(-1px)}
+.btn-doubt{background:#fffbeb;border-color:var(--warning);color:#92400e}
+.btn-doubt:hover{background:#fef3c7}
+.btn-doubt.active{background:var(--warning);color:#fff}
+.btn-finish{background:var(--danger);color:#fff;box-shadow:0 2px 10px rgba(239,68,68,.35)}
+.btn-finish:hover{background:#dc2626;transform:translateY(-1px)}
+
+/* Sidebar */
+.sidebar{width:215px;flex-shrink:0;background:var(--card);border-left:1.5px solid var(--border);overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+@media(max-width:640px){.sidebar{display:none}}
+.sb-title{font-size:.79rem;font-weight:800;color:var(--text-muted);letter-spacing:.4px}
+.q-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.qb{width:100%;aspect-ratio:1;border-radius:6px;border:none;font-size:.74rem;font-weight:800;cursor:pointer;transition:all .15s;background:var(--q-una);color:var(--text-muted)}
+.qb:hover{transform:scale(1.13)}
+.qb.ans{background:var(--q-ans);color:#fff}
+.qb.dbt{background:var(--q-dbt);color:#fff}
+.qb.pgk{background:linear-gradient(135deg,var(--secondary),var(--accent));color:#fff}  /* PGK answered */
+.qb.cur{background:var(--q-cur);color:#fff;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--q-cur)}
+.sb-stats{display:flex;flex-direction:column;gap:5px}
+.sb-row{display:flex;justify-content:space-between;align-items:center;font-size:.79rem}
+.sb-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+/* Mobile nav */
+.mob-nav{background:var(--card);border-top:1.5px solid var(--border);padding:9px 14px;flex-shrink:0}
+@media(min-width:641px){.mob-nav{display:none}}
+
+/* ════════════════════════════════════
+   RESULTS PAGE
+════════════════════════════════════ */
+#page-results{background:var(--bg);overflow-y:auto}
+.res-body{max-width:860px;margin:0 auto;padding:24px 18px}
+.res-hero{border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-lg);margin-bottom:20px}
+.res-hero-bg{background:linear-gradient(135deg,var(--primary-dark),var(--primary) 45%,var(--secondary));padding:36px 26px;text-align:center;color:#fff}
+.score-circle{width:126px;height:126px;border-radius:50%;background:rgba(255,255,255,.2);border:4px solid rgba(255,255,255,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:0 0 40px rgba(255,255,255,.2)}
+.score-num{font-size:2.5rem;font-weight:900;line-height:1}
+.score-lbl{font-size:.79rem;opacity:.85;font-weight:600}
+.badge-pred{display:inline-block;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.6);border-radius:99px;padding:5px 20px;font-size:.97rem;font-weight:900;letter-spacing:.8px;margin-bottom:10px}
+.res-name{font-size:1.22rem;font-weight:800;margin-bottom:3px}
+.res-date{font-size:.82rem;opacity:.8}
+.res-motiv{font-size:.96rem;font-style:italic;opacity:.9;margin-top:9px}
+
+.res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:20px}
+.res-sc{background:var(--card);border-radius:var(--radius-sm);box-shadow:var(--shadow);padding:17px 15px;text-align:center;border-top:4px solid transparent}
+.res-sc.t1{border-color:var(--primary)}.res-sc.t2{border-color:var(--success)}.res-sc.t3{border-color:var(--danger)}.res-sc.t4{border-color:var(--accent2)}
+.sv{font-size:1.88rem;font-weight:900;margin-bottom:3px}
+.sv.bl{color:var(--primary)}.sv.gr{color:var(--success)}.sv.rd{color:var(--danger)}.sv.or{color:var(--accent2)}
+.sl{font-size:.81rem;color:var(--text-muted);font-weight:700}
+
+.chart-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:20px}
+.chart-title{font-size:.96rem;font-weight:800;margin-bottom:15px}
+.chart-bars{display:flex;align-items:flex-end;gap:8px;height:110px}
+.cbar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.cbar{width:100%;border-radius:6px 6px 0 0;min-height:4px;transition:height 1s cubic-bezier(.4,0,.2,1)}
+.cb-ok{background:linear-gradient(180deg,var(--success),#059669)}
+.cb-bad{background:linear-gradient(180deg,var(--danger),#dc2626)}
+.cb-una{background:linear-gradient(180deg,var(--text-muted),#94a3b8)}
+.cbar-lbl{font-size:.68rem;font-weight:700;color:var(--text-muted)}
+.cbar-val{font-size:.82rem;font-weight:900}
+
+.rank-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:20px}
+.rank-tbl{width:100%;border-collapse:collapse;font-size:.87rem}
+.rank-tbl th{background:var(--bg);color:var(--text-muted);padding:7px 11px;text-align:left;font-weight:800;font-size:.77rem;letter-spacing:.4px}
+.rank-tbl td{padding:9px 11px;border-bottom:1px solid var(--border)}
+.rank-tbl tr.me td{background:#f5f3ff;font-weight:800;color:var(--secondary)}
+body.dark .rank-tbl tr.me td{background:rgba(124,58,237,.12)}
+.rnum{width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.77rem;font-weight:900}
+.rnum.g{background:#f59e0b}.rnum.s{background:#94a3b8}.rnum.b{background:#b45309}
+
+.disc-section{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px}
+.disc-sec-hdr{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;padding:15px 22px;font-size:.97rem;font-weight:800;display:flex;align-items:center;gap:9px}
+.disc-item{border-bottom:1px solid var(--border);padding:16px 22px}
+.disc-item:last-child{border-bottom:none}
+.disc-item-hdr{display:flex;align-items:center;gap:9px;margin-bottom:9px;flex-wrap:wrap}
+.dq-num{background:var(--secondary);color:#fff;border-radius:6px;padding:2px 9px;font-size:.77rem;font-weight:900;flex-shrink:0}
+.dq-pgk{background:var(--accent2);color:#fff;border-radius:6px;padding:2px 8px;font-size:.7rem;font-weight:800;flex-shrink:0}
+.dq-txt{font-size:.87rem;font-weight:700;flex:1;min-width:0}
+.ans-row{display:flex;gap:7px;margin-bottom:6px;flex-wrap:wrap;font-size:.84rem}
+.ans-badge{border-radius:6px;padding:2px 9px;font-weight:700;font-size:.79rem}
+.ya{background:#fee2e2;color:#991b1b}
+.ya.ok{background:#dcfce7;color:#166534}
+.ca{background:#dcfce7;color:#166534}
+.disc-expl{font-size:.85rem;line-height:1.6}
+
+.res-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.btn-act{display:flex;align-items:center;gap:7px;padding:11px 20px;border-radius:var(--radius-sm);border:none;font-family:'Nunito',sans-serif;font-size:.92rem;font-weight:800;cursor:pointer;transition:all .2s}
+.btn-print{background:var(--primary);color:#fff;box-shadow:0 2px 10px rgba(26,111,196,.4)}
+.btn-print:hover{background:var(--primary-dark);transform:translateY(-2px)}
+.btn-retry{background:var(--success);color:#fff;box-shadow:0 2px 10px rgba(16,185,129,.4)}
+.btn-retry:hover{background:#059669;transform:translateY(-2px)}
+
+/* ════════════════════════════════════
+   MODAL
+════════════════════════════════════ */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:1000;padding:18px;backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:all .2s}
+.modal-ov.show{opacity:1;visibility:visible}
+.modal-box{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:32px 26px;max-width:430px;width:100%;text-align:center;transform:scale(.9);transition:transform .2s}
+.modal-ov.show .modal-box{transform:scale(1)}
+.modal-ico{font-size:3rem;margin-bottom:12px}
+.modal-ttl{font-size:1.22rem;font-weight:900;margin-bottom:8px}
+.modal-msg{font-size:.92rem;color:var(--text-muted);line-height:1.6;margin-bottom:22px}
+.modal-btns{display:flex;gap:10px;justify-content:center}
+.btn-mc{padding:10px 22px;border-radius:var(--radius-sm);border:2px solid transparent;font-family:'Nunito',sans-serif;font-size:.92rem;font-weight:800;cursor:pointer;transition:all .2s}
+.btn-mc-cancel{background:var(--bg);border-color:var(--border);color:var(--text)}
+.btn-mc-ok{background:var(--danger);color:#fff}
+.btn-mc-ok:hover{background:#dc2626;transform:translateY(-2px)}
+
+/* ════════════════════════════════════
+   CONFETTI & TOAST
+════════════════════════════════════ */
+.confetti-wrap{position:fixed;inset:0;pointer-events:none;z-index:999;overflow:hidden}
+.cp{position:absolute;border-radius:2px;animation:cpFall linear forwards}
+@keyframes cpFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(16px);background:#1e293b;color:#fff;padding:11px 22px;border-radius:99px;font-size:.87rem;font-weight:700;z-index:2000;opacity:0;transition:all .3s;white-space:nowrap;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ════════════════════════════════════
+   PRINT
+════════════════════════════════════ */
+@media print{
+  body{background:#fff!important;color:#000!important}
+  .app-header,.exam-topbar,.sidebar,.exam-nav,.mob-nav,.res-actions,.btn-ico,.modal-ov,.confetti-wrap{display:none!important}
+  #page-results{overflow:visible!important}
+  .res-body{max-width:100%;padding:0}
+  .res-hero-bg{background:#1a6fc4!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .res-sc,.chart-card,.rank-card,.disc-section{box-shadow:none!important;border:1px solid #ccc}
+  .disc-item{break-inside:avoid}
+}
+
+/* ════════════════════════════════════
+   UTILITIES
+════════════════════════════════════ */
+@keyframes slideUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--secondary)}
+@media(max-width:480px){
+  .login-card{padding:26px 18px}
+  .q-card{padding:16px}
+  .res-body{padding:14px 10px}
+  .exam-layout{max-height:calc(100vh - 148px)}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     LOADING SCREEN
+══════════════════════════════════ -->
+<div id="ld-screen">
+  <img class="ld-logo"
+    src="https://i.ibb.co.com/0xHft3q/Desain-tanpa-judul-20260501-181058-0000.png" alt="Logo"
+    onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2286%22 height=%2286%22><circle cx=%2243%22 cy=%2243%22 r=%2243%22 fill=%22%231a6fc4%22/><text x=%2243%22 y=%2252%22 font-size=%2224%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22>SDN</text></svg>'">
+  <div class="ld-title">SDN PLOSOBUDEN</div>
+  <div class="ld-sub">Memuat PSAT Koding &amp; KA Kelas 5…</div>
+  <div class="ld-icons">🤖 💡 🧠 💻 🔮</div>
+  <div class="ld-bar-bg"><div class="ld-bar"></div></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+<!-- CONFETTI -->
+<div class="confetti-wrap" id="confetti-wrap"></div>
+
+<!-- MODAL -->
+<div class="modal-ov" id="modal-confirm">
+  <div class="modal-box">
+    <div class="modal-ico">⚠️</div>
+    <div class="modal-ttl" id="modal-ttl">Selesaikan Ujian?</div>
+    <div class="modal-msg" id="modal-msg">Apakah kamu yakin ingin mengakhiri ujian?</div>
+    <div class="modal-btns">
+      <button class="btn-mc btn-mc-cancel" onclick="closeModal()">Batal</button>
+      <button class="btn-mc btn-mc-ok" id="modal-ok-btn">Ya, Selesai</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE: LOGIN
+══════════════════════════════════ -->
+<div class="page active" id="page-login">
+  <div style="position:absolute;top:14px;right:14px">
+    <button class="btn-ico" onclick="toggleDark()" style="background:rgba(124,58,237,.15);color:var(--text)">🌙</button>
+  </div>
+  <div class="login-card">
+    <div class="login-hdr">
+      <img class="login-logo"
+        src="https://i.ibb.co.com/0xHft3q/Desain-tanpa-judul-20260501-181058-0000.png" alt="Logo"
+        onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2278%22 height=%2278%22><circle cx=%2239%22 cy=%2239%22 r=%2239%22 fill=%22%231a6fc4%22/><text x=%2239%22 y=%2248%22 font-size=%2221%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22>SDN</text></svg>'">
+      <div class="school-name">SDN PLOSOBUDEN</div>
+      <div class="exam-tag">📝 PSAT <span>Koding &amp; Kecerdasan Artifisial</span> Kelas 5</div>
+    </div>
+    <div class="alert-err" id="login-err">❌ Password salah! Masukkan password: <strong>123</strong></div>
+    <div class="form-group">
+      <label class="form-label" for="inp-user">👤 Nama Lengkap Siswa</label>
+      <input class="form-ctrl" type="text" id="inp-user" placeholder="Tulis nama kamu di sini…" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="inp-pass">🔒 Password</label>
+      <div class="icon-wrap">
+        <input class="form-ctrl" type="password" id="inp-pass" placeholder="Masukkan password…" style="padding-right:42px">
+        <span class="eye" onclick="togglePwd()">👁</span>
+      </div>
+    </div>
+    <button class="btn-login" onclick="doLogin()">🚀 Masuk ke Ujian</button>
+    <div class="dev-tag">💻 Dikembangkan oleh: <strong>Fajar Jauhari Shefryanto, S.Pd</strong></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE: INSTRUCTIONS
+══════════════════════════════════ -->
+<div class="page" id="page-instructions">
+  <header class="app-header">
+    <div class="hdr-brand">
+      <img class="hdr-logo" src="https://i.ibb.co.com/0xHft3q/Desain-tanpa-judul-20260501-181058-0000.png" alt="Logo" onerror="this.style.display='none'">
+      <div class="hdr-title">SDN PLOSOBUDEN <small>PSAT Koding &amp; Kecerdasan Artifisial Kelas 5</small></div>
+    </div>
+    <div class="hdr-right">
+      <div class="clock-disp" id="clk-instr">--:--:--</div>
+      <button class="btn-ico" onclick="toggleDark()">🌙</button>
+    </div>
+  </header>
+  <div class="instr-body">
+    <div class="instr-card">
+      <div class="instr-hero">
+        <div class="hero-ico">🤖</div>
+        <h1>Petunjuk Pengerjaan Soal</h1>
+        <p>Baca petunjuk ini sebelum memulai ujian</p>
+      </div>
+      <div class="instr-content">
+        <div class="stu-bar">
+          <div class="stu-av" id="stu-av">A</div>
+          <div>
+            <div class="stu-name" id="stu-nm">Nama Siswa</div>
+            <div class="stu-meta">Kelas 5 · SDN PLOSOBUDEN · Koding &amp; KA</div>
+          </div>
+        </div>
+        <div class="pgk-note">
+          <div class="ico">⚡</div>
+          <div>Beberapa soal adalah <strong>PG Kompleks (PGK)</strong> yang memiliki <strong>2 jawaban benar</strong>. Pilih <strong>KEDUA</strong> jawaban yang benar untuk mendapatkan nilai penuh. Soal PGK ditandai dengan label ungu <strong>🔷 PGK</strong>.</div>
+        </div>
+        <div class="instr-sec">
+          <h3>📌 Informasi Ujian</h3>
+          <ul class="instr-list">
+            <li>Mata Pelajaran: <strong>Koding dan Kecerdasan Artifisial (KA)</strong></li>
+            <li>Jumlah soal: <strong>40 soal</strong> (28 PG + 12 PGK)</li>
+            <li>Waktu pengerjaan: <strong>90 menit</strong></li>
+            <li>PG: 1 jawaban benar · PGK: 2 jawaban benar</li>
+            <li>Urutan soal dan pilihan jawaban diacak otomatis</li>
+          </ul>
+        </div>
+        <div class="instr-sec">
+          <h3>🎮 Cara Mengerjakan</h3>
+          <ul class="instr-list">
+            <li>Klik pilihan jawaban yang kamu anggap benar</li>
+            <li>Untuk soal <strong>PGK</strong>, klik <strong>2 pilihan</strong> yang benar</li>
+            <li>Gunakan tombol <strong>Sebelumnya / Berikutnya</strong> untuk navigasi</li>
+            <li>Klik nomor soal di panel kanan untuk pindah langsung</li>
+            <li>Tandai soal ragu-ragu dengan tombol <strong>🚩 Ragu-Ragu</strong></li>
+            <li>Klik <strong>✅ Selesai Ujian</strong> jika sudah selesai</li>
+          </ul>
+        </div>
+        <div class="instr-sec">
+          <h3>🎨 Keterangan Warna Nomor Soal</h3>
+          <div class="legend-grid">
+            <div class="legend-item"><div class="leg-dot l-una">1</div> Belum dijawab</div>
+            <div class="legend-item"><div class="leg-dot l-ans">2</div> Sudah dijawab (PG)</div>
+            <div class="legend-item"><div class="leg-dot" style="background:linear-gradient(135deg,#7c3aed,#06b6d4);color:#fff">3</div> Dijawab (PGK)</div>
+            <div class="legend-item"><div class="leg-dot l-dbt">4</div> Ragu-ragu</div>
+          </div>
+        </div>
+        <button class="btn-start" onclick="startExam()">🚀 Mulai Ujian Sekarang!</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE: EXAM
+══════════════════════════════════ -->
+<div class="page" id="page-exam">
+  <header class="app-header">
+    <div class="hdr-brand">
+      <img class="hdr-logo" src="https://i.ibb.co.com/0xHft3q/Desain-tanpa-judul-20260501-181058-0000.png" alt="Logo" onerror="this.style.display='none'">
+      <div class="hdr-title">PSAT Koding &amp; KA <small id="exam-hdr-name">Kelas 5</small></div>
+    </div>
+    <div class="hdr-right">
+      <div class="clock-disp" id="clk-exam">--:--:--</div>
+      <button class="btn-ico" onclick="toggleDark()">🌙</button>
+      <button class="btn-ico" id="btn-music" onclick="toggleMusic()">🔇</button>
+      <button class="btn-ico" onclick="toggleFullscreen()">⛶</button>
+    </div>
+  </header>
+  <div class="exam-topbar">
+    <div class="timer-wrap">
+      <span class="timer-ico">⏱</span>
+      <div class="timer-disp" id="timer-disp">90:00</div>
+    </div>
+    <div class="prog-sec">
+      <div class="prog-lbl" id="prog-lbl">Soal 0 dari 40</div>
+      <div class="prog-bar-bg"><div class="prog-bar" id="prog-bar" style="width:0%"></div></div>
+    </div>
+    <div class="motiv-txt" id="motiv-txt">💡 Semangat!</div>
+  </div>
+  <div class="exam-layout">
+    <div class="q-panel" id="q-panel">
+      <!-- question card injected here -->
+      <div class="exam-nav" id="exam-nav">
+        <button class="btn-nav btn-prev" onclick="prevQ()">⬅ Sebelumnya</button>
+        <button class="btn-nav btn-doubt" id="btn-doubt" onclick="toggleDoubt()">🚩 Ragu-Ragu</button>
+        <button class="btn-nav btn-next" onclick="nextQ()">Berikutnya ➡</button>
+        <button class="btn-nav btn-finish" onclick="confirmFinish()">✅ Selesai Ujian</button>
+      </div>
+    </div>
+    <div class="sidebar">
+      <div class="sb-title">NAVIGASI SOAL</div>
+      <div class="q-grid" id="q-grid"></div>
+      <div style="height:1px;background:var(--border);margin:3px 0"></div>
+      <div class="sb-stats">
+        <div class="sb-row"><div style="display:flex;align-items:center;gap:5px"><div class="sb-dot" style="background:var(--q-ans)"></div>Dijawab</div><strong id="sb-ans">0</strong></div>
+        <div class="sb-row"><div style="display:flex;align-items:center;gap:5px"><div class="sb-dot" style="background:var(--q-una);border:1px solid #ccc"></div>Belum</div><strong id="sb-una">40</strong></div>
+        <div class="sb-row"><div style="display:flex;align-items:center;gap:5px"><div class="sb-dot" style="background:var(--q-dbt)"></div>Ragu</div><strong id="sb-dbt">0</strong></div>
+      </div>
+    </div>
+  </div>
+  <div class="mob-nav">
+    <div style="display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-bottom:7px" id="mob-grid"></div>
+    <div class="exam-nav" style="justify-content:center">
+      <button class="btn-nav btn-prev" onclick="prevQ()" style="font-size:.8rem;padding:7px 12px">⬅</button>
+      <button class="btn-nav btn-doubt" id="btn-doubt-m" onclick="toggleDoubt()" style="font-size:.8rem;padding:7px 12px">🚩</button>
+      <button class="btn-nav btn-next" onclick="nextQ()" style="font-size:.8rem;padding:7px 12px">➡</button>
+      <button class="btn-nav btn-finish" onclick="confirmFinish()" style="font-size:.8rem;padding:7px 12px">✅</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE: RESULTS
+══════════════════════════════════ -->
+<div class="page" id="page-results">
+  <header class="app-header">
+    <div class="hdr-brand">
+      <img class="hdr-logo" src="https://i.ibb.co.com/0xHft3q/Desain-tanpa-judul-20260501-181058-0000.png" alt="Logo" onerror="this.style.display='none'">
+      <div class="hdr-title">Hasil Ujian <small>PSAT Koding &amp; KA Kelas 5</small></div>
+    </div>
+    <div class="hdr-right">
+      <div class="clock-disp" id="clk-res">--:--:--</div>
+      <button class="btn-ico" onclick="toggleDark()">🌙</button>
+    </div>
+  </header>
+  <div class="res-body">
+    <div class="res-hero">
+      <div class="res-hero-bg">
+        <div class="score-circle">
+          <div class="score-num" id="r-score">0</div>
+          <div class="score-lbl">Nilai</div>
+        </div>
+        <div class="badge-pred" id="r-pred">—</div>
+        <div class="res-name" id="r-name">Siswa</div>
+        <div class="res-date" id="r-date">—</div>
+        <div class="res-motiv" id="r-motiv">—</div>
+      </div>
+    </div>
+    <div class="res-grid">
+      <div class="res-sc t1"><div class="sv bl" id="r-total">40</div><div class="sl">Total Soal</div></div>
+      <div class="res-sc t2"><div class="sv gr" id="r-cor">0</div><div class="sl">✅ Benar</div></div>
+      <div class="res-sc t3"><div class="sv rd" id="r-wrg">0</div><div class="sl">❌ Salah</div></div>
+      <div class="res-sc t4"><div class="sv or" id="r-pct">0%</div><div class="sl">Persentase</div></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">📊 Grafik Hasil Ujian</div>
+      <div class="chart-bars">
+        <div class="cbar-wrap"><div class="cbar-val" id="cv-ok">0</div><div class="cbar cb-ok" id="cb-ok" style="height:4px"></div><div class="cbar-lbl">Benar ✅</div></div>
+        <div class="cbar-wrap"><div class="cbar-val" id="cv-bad">0</div><div class="cbar cb-bad" id="cb-bad" style="height:4px"></div><div class="cbar-lbl">Salah ❌</div></div>
+        <div class="cbar-wrap"><div class="cbar-val" id="cv-una">0</div><div class="cbar cb-una" id="cb-una" style="height:4px"></div><div class="cbar-lbl">Kosong ⬜</div></div>
+      </div>
+    </div>
+    <div class="rank-card">
+      <div class="chart-title">🏆 Papan Peringkat Lokal</div>
+      <table class="rank-tbl"><thead><tr><th>No</th><th>Nama</th><th>Nilai</th><th>Predikat</th></tr></thead><tbody id="rank-body"></tbody></table>
+    </div>
+    <div class="res-actions">
+      <button class="btn-act btn-print" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+      <button class="btn-act btn-retry" onclick="retryExam()">🔄 Ulangi Ujian</button>
+    </div>
+    <div class="disc-section">
+      <div class="disc-sec-hdr">📖 Pembahasan Jawaban</div>
+      <div id="disc-list"></div>
+    </div>
+    <div style="text-align:center;padding:16px;color:var(--text-muted);font-size:.79rem;font-weight:600">
+      💻 Dikembangkan oleh: Fajar Jauhari Shefryanto, S.Pd · SDN PLOSOBUDEN
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════ -->
+<script>
+/* ════════════════════════════════════════════════════════════
+   BANK SOAL – 40 SOAL KODING & KECERDASAN ARTIFISIAL KELAS 5
+   Berdasarkan Kisi-Kisi PSAT SDN PLOSOBUDEN 2025/2026
+   Komposisi: 28 PG (1 jawaban) + 12 PGK (2 jawaban)
+   Level: LOTS(C1-C2)=16 | MOTS(C3)=18 | HOTS(C4-C5)=6
+════════════════════════════════════════════════════════════ */
+
+// isPGK = true  → soal PGK, answers = array [2 huruf]
+// isPGK = false → soal PG,  answer  = string 1 huruf
+
+const ALL_QUESTIONS = [
+
+  /* ══ MATERI 1: KONSEP DASAR & CARA KERJA KA ══ */
+
+  // S1 – C1 / LOTS / PG – Pengertian KA
+  {
+    id:1, level:'LOTS', topic:'Pengertian KA', isPGK:false,
+    text:'Kecerdasan Artifisial (KA) atau Artificial Intelligence (AI) adalah…',
+    options:[
+      {l:'A', t:'Robot yang bisa berjalan sendiri'},
+      {l:'B', t:'Kemampuan mesin atau komputer untuk meniru kecerdasan manusia'},
+      {l:'C', t:'Aplikasi media sosial di ponsel'},
+      {l:'D', t:'Program untuk membuat gambar dan video'}
+    ],
+    answer:'B',
+    discussion:'Kecerdasan Artifisial (KA) adalah cabang ilmu komputer yang memungkinkan mesin atau komputer untuk meniru cara berpikir dan belajar seperti manusia.'
+  },
+
+  // S2 – C2 / LOTS / PG – Contoh KA di kehidupan sehari-hari
+  {
+    id:2, level:'LOTS', topic:'Contoh penggunaan KA', isPGK:false,
+    text:'Berikut ini yang merupakan contoh penggunaan Kecerdasan Artifisial (KA) di kehidupan sehari-hari adalah…',
+    options:[
+      {l:'A', t:'Menyalakan lampu dengan saklar'},
+      {l:'B', t:'Asisten suara seperti Siri atau Google Assistant'},
+      {l:'C', t:'Menulis surat dengan pena'},
+      {l:'D', t:'Membaca buku di perpustakaan'}
+    ],
+    answer:'B',
+    discussion:'Asisten suara seperti Siri, Google Assistant, atau Alexa adalah contoh nyata Kecerdasan Artifisial yang dapat memahami perintah suara manusia dan merespons secara cerdas.'
+  },
+
+  // S3 – C2 / LOTS / PG – Cara kerja KA (belajar dari data)
+  {
+    id:3, level:'LOTS', topic:'Cara kerja KA', isPGK:false,
+    text:'Pernyataan yang BENAR tentang cara kerja Kecerdasan Artifisial adalah…',
+    options:[
+      {l:'A', t:'KA bekerja dengan cara menebak jawaban secara acak'},
+      {l:'B', t:'KA belajar dan berkembang dari data yang diberikan kepadanya'},
+      {l:'C', t:'KA hanya bisa bekerja jika ada manusia yang menggerakkannya'},
+      {l:'D', t:'KA tidak membutuhkan data sama sekali untuk bisa pintar'}
+    ],
+    answer:'B',
+    discussion:'KA belajar dari data (data training). Semakin banyak dan berkualitas datanya, semakin cerdas KA tersebut. Inilah yang disebut Machine Learning atau pembelajaran mesin.'
+  },
+
+  // S4 – C3 / MOTS / PG – Sistem cerdas
+  {
+    id:4, level:'MOTS', topic:'Sistem cerdas', isPGK:false,
+    text:'Perhatikan ciri-ciri berikut!\n\n1) Dapat belajar dari pengalaman\n2) Dapat membuat keputusan sendiri\n3) Membutuhkan listrik untuk beroperasi\n4) Dapat mengenali wajah manusia\n\nCiri yang menunjukkan suatu teknologi termasuk SISTEM CERDAS (KA) adalah…',
+    options:[
+      {l:'A', t:'Hanya ciri nomor 3'},
+      {l:'B', t:'Ciri nomor 1, 2, dan 4'},
+      {l:'C', t:'Semua ciri di atas'},
+      {l:'D', t:'Hanya ciri nomor 2 dan 3'}
+    ],
+    answer:'B',
+    discussion:'Sistem cerdas/KA ditandai dengan kemampuan belajar dari pengalaman (1), membuat keputusan sendiri (2), dan mengenali objek seperti wajah (4). Membutuhkan listrik (3) bukan ciri khusus KA karena semua alat elektronik membutuhkan listrik.'
+  },
+
+  /* ══ MATERI 2: MANFAAT & DAMPAK KA ══ */
+
+  // S5 – C2 / LOTS / PG – Manfaat KA
+  {
+    id:5, level:'LOTS', topic:'Manfaat KA', isPGK:false,
+    text:'Salah satu manfaat utama Kecerdasan Artifisial dalam kehidupan manusia adalah…',
+    options:[
+      {l:'A', t:'Membuat manusia menjadi malas bekerja'},
+      {l:'B', t:'Membantu pekerjaan manusia agar lebih cepat dan akurat'},
+      {l:'C', t:'Menggantikan semua pekerjaan manusia di seluruh dunia'},
+      {l:'D', t:'Menyebabkan kerusakan lingkungan yang parah'}
+    ],
+    answer:'B',
+    discussion:'KA membantu manusia dalam menyelesaikan pekerjaan dengan lebih cepat, akurat, dan efisien. Misalnya, KA membantu dokter mendiagnosis penyakit lebih tepat dan membantu guru membuat soal lebih mudah.'
+  },
+
+  // S6 – C2 / LOTS / PG – Dampak positif KA
+  {
+    id:6, level:'LOTS', topic:'Dampak positif KA', isPGK:false,
+    useImage:true, imageType:'robot_doctor',
+    text:'Perhatikan gambar di atas!\n\nKA digunakan untuk membantu dokter mendiagnosis penyakit. Ini merupakan contoh dampak POSITIF KA dalam bidang…',
+    options:[
+      {l:'A', t:'Hiburan dan seni'},
+      {l:'B', t:'Pertanian dan perkebunan'},
+      {l:'C', t:'Kesehatan dan medis'},
+      {l:'D', t:'Olahraga dan kebugaran'}
+    ],
+    answer:'C',
+    discussion:'Penggunaan KA untuk membantu dokter mendiagnosis penyakit, membaca hasil rontgen, atau menemukan obat baru adalah dampak positif KA di bidang kesehatan dan medis.'
+  },
+
+  // S7 – C2 / LOTS / PG – Dampak negatif KA
+  {
+    id:7, level:'LOTS', topic:'Dampak negatif KA', isPGK:false,
+    text:'Berikut ini yang merupakan dampak NEGATIF dari penggunaan Kecerdasan Artifisial adalah…',
+    options:[
+      {l:'A', t:'Membantu terjemahan bahasa secara cepat'},
+      {l:'B', t:'Beberapa pekerjaan manusia bisa tergantikan oleh mesin/robot'},
+      {l:'C', t:'Membantu proses belajar siswa menjadi lebih mudah'},
+      {l:'D', t:'Membantu petani memantau kondisi tanaman'}
+    ],
+    answer:'B',
+    discussion:'Salah satu dampak negatif KA adalah berpotensi menggantikan beberapa pekerjaan manusia, seperti kasir, operator, dan pekerjaan berulang lainnya. Hal ini bisa menyebabkan pengangguran jika tidak diantisipasi dengan baik.'
+  },
+
+  // S8 – C2 / LOTS / PGK – Pemilihan KA yang bertanggung jawab
+  {
+    id:8, level:'LOTS', topic:'Pemanfaatan bertanggung jawab', isPGK:true,
+    text:'🔷 PGK – Pilih 2 jawaban yang benar!\n\nManfaat Kecerdasan Artifisial dalam kehidupan sehari-hari adalah…',
+    options:[
+      {l:'A', t:'Membantu pekerjaan manusia lebih cepat dan efisien'},
+      {l:'B', t:'Membuat semua manusia menjadi bodoh'},
+      {l:'C', t:'Membantu dokter dalam mendiagnosis penyakit'},
+      {l:'D', t:'Menyebabkan kebakaran hutan'},
+      {l:'E', t:'Menggantikan seluruh guru di sekolah'}
+    ],
+    answers:['A','C'],
+    discussion:'Dua manfaat nyata KA adalah: (A) membantu pekerjaan manusia lebih cepat dan efisien, dan (C) membantu dokter mendiagnosis penyakit. Pilihan B, D, dan E adalah dampak negatif yang tidak benar atau berlebihan.'
+  },
+
+  /* ══ MATERI 3: PERBEDAAN MANUSIA DAN KA ══ */
+
+  // S9 – C2 / LOTS / PG – Manusia vs KA
+  {
+    id:9, level:'LOTS', topic:'Manusia vs KA', isPGK:false,
+    text:'Perbandingan yang TEPAT antara kemampuan manusia dan Kecerdasan Artifisial adalah…',
+    options:[
+      {l:'A', t:'KA lebih unggul dari manusia dalam segala hal'},
+      {l:'B', t:'Manusia memiliki perasaan dan empati, sedangkan KA tidak'},
+      {l:'C', t:'Manusia dan KA memiliki kemampuan yang sama persis'},
+      {l:'D', t:'KA lebih lemah dari manusia dalam pemrosesan data'}
+    ],
+    answer:'B',
+    discussion:'Perbedaan utama: manusia memiliki perasaan, empati, kreativitas, dan kesadaran moral, sedangkan KA tidak. Sebaliknya, KA unggul dalam kecepatan pemrosesan data dan tidak lelah. Keduanya memiliki kelebihan dan kekurangan masing-masing.'
+  },
+
+  // S10 – C3 / MOTS / PG – Aktivitas lebih cocok dilakukan manusia
+  {
+    id:10, level:'MOTS', topic:'Kelebihan dan keterbatasan', isPGK:false,
+    text:'Aktivitas berikut yang LEBIH COCOK dilakukan oleh manusia daripada KA adalah…',
+    options:[
+      {l:'A', t:'Menghitung jutaan data dalam hitungan detik'},
+      {l:'B', t:'Merasakan kesedihan teman dan memberikan semangat'},
+      {l:'C', t:'Mengenali wajah dari ribuan foto'},
+      {l:'D', t:'Bermain catur tanpa pernah lelah'}
+    ],
+    answer:'B',
+    discussion:'Merasakan emosi, berempati, dan memberikan dukungan emosional adalah kemampuan unik manusia yang belum bisa ditiru sepenuhnya oleh KA. KA tidak memiliki perasaan sejati sehingga tidak bisa benar-benar merasakan kesedihan.'
+  },
+
+  // S11 – C3 / MOTS / PG – Keputusan tetap butuh manusia
+  {
+    id:11, level:'MOTS', topic:'Pengambilan keputusan', isPGK:false,
+    text:'Keputusan yang sebaiknya TETAP dilakukan oleh manusia, bukan diserahkan sepenuhnya kepada KA, adalah…',
+    options:[
+      {l:'A', t:'Menghitung nilai rata-rata ulangan siswa'},
+      {l:'B', t:'Mencari rute tercepat di peta digital'},
+      {l:'C', t:'Menentukan hukuman atau sanksi bagi seseorang'},
+      {l:'D', t:'Menerjemahkan kalimat ke bahasa lain'}
+    ],
+    answer:'C',
+    discussion:'Keputusan tentang hukuman atau sanksi melibatkan pertimbangan moral, etika, dan kemanusiaan yang kompleks. Keputusan semacam ini harus tetap dilakukan oleh manusia, karena KA tidak memiliki nilai moral dan empati.'
+  },
+
+  // S12 – C3 / MOTS / PG – Perbandingan kasus
+  {
+    id:12, level:'MOTS', topic:'Perbandingan kasus', isPGK:false,
+    text:'Pernyataan yang TEPAT tentang perbandingan manusia dan KA adalah…',
+    options:[
+      {l:'A', t:'KA dapat berkreasi menciptakan puisi dari hati seperti penyair'},
+      {l:'B', t:'Manusia dapat lelah, tetapi KA dapat bekerja 24 jam tanpa henti'},
+      {l:'C', t:'KA lebih bijaksana dari manusia dalam semua situasi'},
+      {l:'D', t:'Manusia tidak bisa mengalahkan KA dalam permainan apapun'}
+    ],
+    answer:'B',
+    discussion:'KA dapat bekerja terus-menerus tanpa merasa lelah, mengantuk, atau sakit, berbeda dengan manusia yang membutuhkan istirahat. Inilah keunggulan KA dalam pekerjaan yang membutuhkan stamina tinggi dan konsistensi.'
+  },
+
+  /* ══ MATERI 4: ETIKA PENGGUNAAN KA ══ */
+
+  // S13 – C3 / MOTS / PG – Etika digital
+  {
+    id:13, level:'MOTS', topic:'Etika digital', isPGK:false,
+    text:'Perilaku yang ETIS saat menggunakan teknologi Kecerdasan Artifisial adalah…',
+    options:[
+      {l:'A', t:'Menggunakan KA untuk menyebarkan berita palsu (hoaks)'},
+      {l:'B', t:'Menggunakan KA untuk membantu mengerjakan tugas sendiri'},
+      {l:'C', t:'Menggunakan KA untuk membobol akun orang lain'},
+      {l:'D', t:'Menggunakan KA untuk menjahili teman melalui video palsu'}
+    ],
+    answer:'B',
+    discussion:'Penggunaan KA yang etis adalah menggunakannya untuk hal-hal yang bermanfaat dan tidak merugikan orang lain, seperti membantu belajar atau menyelesaikan tugas dengan jujur. Penggunaan KA untuk hoaks, pembobolan, atau menjahili orang adalah tidak etis.'
+  },
+
+  // S14 – C3 / MOTS / PG – Kejujuran akademik
+  {
+    id:14, level:'MOTS', topic:'Kejujuran akademik', isPGK:false,
+    text:'Tindakan yang TIDAK ETIS saat menggunakan KA di lingkungan sekolah adalah…',
+    options:[
+      {l:'A', t:'Menggunakan KA untuk mencari referensi belajar'},
+      {l:'B', t:'Menggunakan KA sebagai kamus online'},
+      {l:'C', t:'Menyuruh KA mengerjakan ujian dan mengaku hasilnya sebagai hasil sendiri'},
+      {l:'D', t:'Menggunakan KA untuk membantu membuat presentasi'}
+    ],
+    answer:'C',
+    discussion:'Meminta KA mengerjakan ujian atau tugas lalu mengaku hasilnya sebagai pekerjaan sendiri adalah kecurangan akademik (cheating). Ini tidak etis karena melanggar kejujuran dan tidak membantu siswa berkembang.'
+  },
+
+  // S15 – C3 / MOTS / PG – Privasi data
+  {
+    id:15, level:'MOTS', topic:'Privasi data', isPGK:false,
+    text:'Data pribadi yang TIDAK BOLEH dibagikan sembarangan kepada aplikasi atau website adalah…',
+    options:[
+      {l:'A', t:'Nama hewan peliharaan kesayangan'},
+      {l:'B', t:'Warna baju favorit'},
+      {l:'C', t:'Nomor telepon dan alamat rumah'},
+      {l:'D', t:'Nama makanan favorit'}
+    ],
+    answer:'C',
+    discussion:'Nomor telepon, alamat rumah, nomor KTP, kata sandi, dan data sensitif lainnya adalah privasi yang harus dijaga. Membagikan data ini sembarangan bisa membahayakan keselamatan dan menimbulkan penyalahgunaan data.'
+  },
+
+  // S16 – C3 / MOTS / PG – Tindakan etis pada kasus
+  {
+    id:16, level:'MOTS', topic:'Tindakan etis dalam kasus', isPGK:false,
+    text:'Raka menemukan foto temannya yang diedit menggunakan KA sehingga terlihat memalukan dan akan disebarkan di media sosial. Tindakan yang PALING ETIS adalah…',
+    options:[
+      {l:'A', t:'Ikut menyebarkan foto tersebut agar cepat viral'},
+      {l:'B', t:'Diam saja karena bukan urusan Raka'},
+      {l:'C', t:'Mencegah penyebaran foto dan memberitahu guru atau orang tua'},
+      {l:'D', t:'Membuat foto editan serupa untuk balasan'}
+    ],
+    answer:'C',
+    discussion:'Tindakan etis adalah mencegah penyebaran foto yang memalukan dan melaporkan kepada orang dewasa yang berwenang (guru/orang tua). Menyebarkan, diam saja, atau membalas dengan cara yang sama adalah tindakan yang tidak etis dan dapat merugikan orang lain.'
+  },
+
+  /* ══ MATERI 5: PENGENALAN POLA & PREDIKSI ══ */
+
+  // S17 – C2 / LOTS / PG – Menentukan pola
+  {
+    id:17, level:'LOTS', topic:'Pengenalan pola', isPGK:false,
+    useImage:true, imageType:'pola_angka',
+    text:'Perhatikan pola bilangan berikut!\n\n<excerpt>2, 4, 6, 8, 10, …</excerpt>\n\nBilangan berikutnya yang mengikuti pola di atas adalah…',
+    options:[
+      {l:'A', t:'11'},
+      {l:'B', t:'12'},
+      {l:'C', t:'13'},
+      {l:'D', t:'14'}
+    ],
+    answer:'B',
+    discussion:'Polanya adalah menambah 2 setiap kali: 2+2=4, 4+2=6, 6+2=8, 8+2=10, 10+2=12. Jadi bilangan berikutnya adalah 12. KA mengenali pola seperti ini untuk membuat prediksi.'
+  },
+
+  // S18 – C2 / LOTS / PG – Arti prediksi
+  {
+    id:18, level:'LOTS', topic:'Prediksi', isPGK:false,
+    text:'Prediksi pada sistem KA berarti…',
+    options:[
+      {l:'A', t:'Menghapus data lama yang tidak diperlukan'},
+      {l:'B', t:'Memperkirakan hasil atau kejadian yang akan datang berdasarkan pola data'},
+      {l:'C', t:'Mengubah data menjadi gambar yang menarik'},
+      {l:'D', t:'Menyimpan data ke dalam memori komputer'}
+    ],
+    answer:'B',
+    discussion:'Prediksi adalah kemampuan KA untuk memperkirakan hasil di masa depan berdasarkan pola yang ditemukan dari data historis. Contoh: prediksi cuaca, rekomendasi lagu, dan saran produk belanja online.'
+  },
+
+  // S19 – C3 / MOTS / PG – Menentukan hasil prediksi dari data
+  {
+    id:19, level:'MOTS', topic:'Data latih', isPGK:false,
+    text:'Sebuah KA diberi data latih: selama 5 hari terakhir suhu udara adalah 30°C, 31°C, 30°C, 32°C, 31°C. Prediksi suhu hari berikutnya yang paling masuk akal menurut KA adalah…',
+    options:[
+      {l:'A', t:'10°C'},
+      {l:'B', t:'55°C'},
+      {l:'C', t:'31°C'},
+      {l:'D', t:'0°C'}
+    ],
+    answer:'C',
+    discussion:'KA melihat pola data: rata-rata suhu berkisar 30-32°C. Prediksi yang paling masuk akal adalah sekitar 31°C (rata-rata dari data tersebut). KA tidak akan memprediksi 10°C atau 55°C karena terlalu jauh dari pola yang ada.'
+  },
+
+  // S20 – C3 / MOTS / PGK – Pernyataan tentang pola dan prediksi
+  {
+    id:20, level:'MOTS', topic:'Pola dan prediksi kompleks', isPGK:true,
+    text:'🔷 PGK – Pilih 2 jawaban yang benar!\n\nPernyataan yang TEPAT tentang pola dan prediksi pada Kecerdasan Artifisial adalah…',
+    options:[
+      {l:'A', t:'KA dapat mengenali pola dari data untuk membuat prediksi'},
+      {l:'B', t:'KA memprediksi secara acak tanpa melihat data apapun'},
+      {l:'C', t:'Semakin banyak data latih, prediksi KA biasanya semakin akurat'},
+      {l:'D', t:'KA hanya bisa mengenali pola angka, tidak bisa mengenali pola lainnya'},
+      {l:'E', t:'Prediksi KA selalu salah dan tidak berguna'}
+    ],
+    answers:['A','C'],
+    discussion:'A benar: KA mengenali pola dari data untuk membuat prediksi. C benar: semakin banyak data latih, prediksi biasanya semakin akurat karena KA mendapat lebih banyak "pengalaman". B, D, dan E adalah pernyataan yang salah.'
+  },
+
+  /* ══ MATERI 6: KLASIFIKASI BENDA ══ */
+
+  // S21 – C3 / MOTS / PG – Klasifikasi berdasarkan sifat
+  {
+    id:21, level:'MOTS', topic:'Klasifikasi berdasarkan sifat', isPGK:false,
+    text:'KA diminta mengklasifikasikan buah-buahan. Benda yang TEPAT masuk dalam kelompok "buah yang rasanya manis" adalah…',
+    options:[
+      {l:'A', t:'Jeruk nipis dan lemon'},
+      {l:'B', t:'Mangga matang dan pepaya matang'},
+      {l:'C', t:'Cabai dan bawang'},
+      {l:'D', t:'Kentang dan singkong'}
+    ],
+    answer:'B',
+    discussion:'Mangga matang dan pepaya matang termasuk buah yang rasanya manis. KA melakukan klasifikasi dengan melihat ciri atau sifat suatu objek, kemudian memasukkannya ke dalam kelompok yang sesuai.'
+  },
+
+  // S22 – C3 / MOTS / PG – Pengelompokan data
+  {
+    id:22, level:'MOTS', topic:'Pengelompokan data', isPGK:false,
+    text:'Perhatikan data berikut: Kucing, Singa, Harimau, Kelinci, Anjing.\n\nKA diminta mengelompokkan berdasarkan sifat "hewan berbahaya bagi manusia". Pengelompokan yang TEPAT adalah…',
+    options:[
+      {l:'A', t:'Kucing, Kelinci, Anjing'},
+      {l:'B', t:'Singa dan Harimau'},
+      {l:'C', t:'Semua hewan di atas'},
+      {l:'D', t:'Hanya Singa saja'}
+    ],
+    answer:'B',
+    discussion:'Singa dan Harimau adalah hewan buas yang berbahaya bagi manusia. Kucing, Kelinci, dan Anjing umumnya adalah hewan peliharaan yang tidak berbahaya. KA mengklasifikasikan berdasarkan ciri/sifat yang diberikan.'
+  },
+
+  // S23 – C3 / MOTS / PG – Klasifikasi bertingkat
+  {
+    id:23, level:'MOTS', topic:'Klasifikasi bertingkat', isPGK:false,
+    useImage:true, imageType:'klasifikasi',
+    text:'Perhatikan gambar benda-benda berikut!\n\nBola, Pensil, Buku, Tas, Penggaris\n\nPengelompokan yang PALING TEPAT untuk benda-benda di atas adalah…',
+    options:[
+      {l:'A', t:'Alat tulis: Pensil, Buku, Penggaris · Lainnya: Bola, Tas'},
+      {l:'B', t:'Semua adalah alat olahraga'},
+      {l:'C', t:'Semua adalah alat masak'},
+      {l:'D', t:'Alat makan: Buku, Pensil · Mainan: Bola, Tas, Penggaris'}
+    ],
+    answer:'A',
+    discussion:'Klasifikasi yang tepat: Pensil, Buku, dan Penggaris adalah alat tulis yang digunakan untuk belajar. Bola adalah alat olahraga dan Tas adalah wadah/tempat menyimpan barang. KA mengelompokkan benda berdasarkan fungsi dan cirinya.'
+  },
+
+  // S24 – C3 / MOTS / PGK – Kasus klasifikasi
+  {
+    id:24, level:'MOTS', topic:'Kasus klasifikasi', isPGK:true,
+    text:'🔷 PGK – Pilih 2 jawaban yang benar!\n\nKA diminta memilah sampah menjadi "sampah organik" dan "sampah anorganik". Yang termasuk sampah ORGANIK adalah…',
+    options:[
+      {l:'A', t:'Kulit pisang'},
+      {l:'B', t:'Botol plastik'},
+      {l:'C', t:'Sisa nasi'},
+      {l:'D', t:'Kaleng minuman'},
+      {l:'E', t:'Kantong plastik'}
+    ],
+    answers:['A','C'],
+    discussion:'Sampah organik berasal dari makhluk hidup dan dapat terurai secara alami. Kulit pisang (A) dan sisa nasi (C) adalah sampah organik. Botol plastik (B), kaleng (D), dan kantong plastik (E) adalah sampah anorganik yang tidak mudah terurai.'
+  },
+
+  /* ══ MATERI 7: INPUT-OUTPUT SISTEM KA ══ */
+
+  // S25 – C2 / LOTS / PG – Input pada sistem KA
+  {
+    id:25, level:'LOTS', topic:'Input pada sistem KA', isPGK:false,
+    text:'Input (masukan) pada sistem Kecerdasan Artifisial adalah…',
+    options:[
+      {l:'A', t:'Hasil atau jawaban yang dikeluarkan oleh KA'},
+      {l:'B', t:'Data atau informasi yang diberikan kepada KA untuk diproses'},
+      {l:'C', t:'Program komputer yang menjalankan KA'},
+      {l:'D', t:'Layar yang menampilkan hasil kerja KA'}
+    ],
+    answer:'B',
+    discussion:'Input adalah data atau informasi yang dimasukkan ke dalam sistem KA untuk diproses. Contoh input: foto yang diunggah untuk dikenali wajahnya, teks yang diterjemahkan, atau suara yang dikonversi menjadi teks.'
+  },
+
+  // S26 – C3 / MOTS / PG – Output dari sistem KA
+  {
+    id:26, level:'MOTS', topic:'Output dari sistem KA', isPGK:false,
+    text:'Ketika kamu berbicara kepada asisten suara "Hei Google, apa cuaca hari ini?", maka output (keluaran) dari sistem KA tersebut adalah…',
+    options:[
+      {l:'A', t:'Suara kamu yang berbicara kepada Google'},
+      {l:'B', t:'Ponsel yang kamu pegang'},
+      {l:'C', t:'Jawaban berupa informasi cuaca yang disampaikan Google'},
+      {l:'D', t:'Koneksi internet yang digunakan'}
+    ],
+    answer:'C',
+    discussion:'Output adalah hasil yang dikeluarkan oleh sistem KA setelah memproses input. Ketika kamu bertanya tentang cuaca (input = pertanyaan suara), maka output-nya adalah jawaban berupa informasi cuaca yang diberikan oleh asisten suara.'
+  },
+
+  // S27 – C3 / MOTS / PG – Hubungan input-output
+  {
+    id:27, level:'MOTS', topic:'Hubungan input-output', isPGK:false,
+    text:'Pasangan Input – Output yang TEPAT pada sistem KA adalah…',
+    options:[
+      {l:'A', t:'Input: Foto buah → Output: Nama dan jenis buah'},
+      {l:'B', t:'Input: Nama buah → Output: Foto buah menjadi lebih besar'},
+      {l:'C', t:'Input: Listrik → Output: Buah segar'},
+      {l:'D', t:'Input: Air → Output: Teks'}
+    ],
+    answer:'A',
+    discussion:'Contoh sistem KA pengenalan gambar: Input-nya adalah foto buah, kemudian KA memproses dan mengenali buah tersebut, lalu Output-nya adalah nama dan jenis buah yang dikenali. Ini adalah alur input-proses-output yang benar pada sistem KA.'
+  },
+
+  // S28 – C3 / MOTS / PGK – Input-output pada situasi tertentu
+  {
+    id:28, level:'MOTS', topic:'Sistem sederhana & kasus', isPGK:true,
+    text:'🔷 PGK – Pilih 2 jawaban yang benar!\n\nPada aplikasi penerjemah bahasa berbasis KA (misal Google Translate), yang termasuk INPUT adalah…',
+    options:[
+      {l:'A', t:'Kalimat dalam bahasa Indonesia yang ingin diterjemahkan'},
+      {l:'B', t:'Hasil terjemahan dalam bahasa Inggris'},
+      {l:'C', t:'Suara atau teks yang dimasukkan oleh pengguna'},
+      {l:'D', t:'Rekomendasi kata yang muncul setelah terjemahan'},
+      {l:'E', t:'Nama aplikasi terjemahan yang digunakan'}
+    ],
+    answers:['A','C'],
+    discussion:'Input pada aplikasi penerjemah adalah: (A) kalimat bahasa Indonesia yang ingin diterjemahkan, dan (C) suara atau teks yang dimasukkan pengguna. Output-nya adalah hasil terjemahan (B). Rekomendasi kata (D) dan nama aplikasi (E) bukan termasuk input.'
+  },
+
+  /* ══ STUDI KASUS TERPADU ══ */
+
+  // S29 – C3 / MOTS / PG – Asisten suara
+  {
+    id:29, level:'MOTS', topic:'Studi kasus: asisten suara', isPGK:false,
+    text:'Asisten suara di ponsel dapat memahami perintah kita karena…',
+    options:[
+      {l:'A', t:'Memiliki tombol yang banyak untuk menerima perintah'},
+      {l:'B', t:'Menggunakan KA yang belajar memahami bahasa manusia dari data'},
+      {l:'C', t:'Terhubung ke internet saja sudah cukup'},
+      {l:'D', t:'Memiliki kamera yang bagus'}
+    ],
+    answer:'B',
+    discussion:'Asisten suara bekerja menggunakan KA yang telah dilatih dengan jutaan sampel suara dan kalimat manusia. KA belajar mengenali pola suara dan makna kata sehingga bisa memahami dan merespons perintah pengguna.'
+  },
+
+  // S30 – C3 / MOTS / PGK – Pengenalan wajah
+  {
+    id:30, level:'MOTS', topic:'Studi kasus: pengenalan wajah', isPGK:true,
+    text:'🔷 PGK – Pilih 2 jawaban yang benar!\n\nTeknologi pengenalan wajah berbasis KA (Face Recognition) dapat memberikan manfaat berupa…',
+    options:[
+      {l:'A', t:'Membuka kunci ponsel menggunakan wajah pemilik'},
+      {l:'B', t:'Menyebabkan ponsel menjadi rusak'},
+      {l:'C', t:'Membantu keamanan dengan mengenali identitas seseorang'},
+      {l:'D', t:'Membuat baterai ponsel lebih boros'},
+      {l:'E', t:'Menghapus semua foto di galeri'}
+    ],
+    answers:['A','C'],
+    discussion:'Manfaat teknologi pengenalan wajah KA: (A) membuka kunci ponsel dengan wajah (face unlock) membuat ponsel lebih aman, dan (C) membantu keamanan seperti di bandara atau gedung dengan mengenali identitas seseorang. B, D, E adalah pernyataan yang tidak tepat.'
+  },
+
+  // S31 – C3 / MOTS / PG – Rekomendasi video
+  {
+    id:31, level:'MOTS', topic:'Studi kasus: rekomendasi video', isPGK:false,
+    text:'Ketika kamu menonton video kucing lucu di YouTube, kemudian muncul rekomendasi video kucing lainnya. Hal ini terjadi karena…',
+    options:[
+      {l:'A', t:'Kebetulan saja, tidak ada sistem khusus'},
+      {l:'B', t:'KA menganalisis riwayat tontonanmu dan memprediksi video yang kamu suka'},
+      {l:'C', t:'Seseorang secara manual memilihkan video untukmu'},
+      {l:'D', t:'Semua orang mendapatkan rekomendasi yang sama'}
+    ],
+    answer:'B',
+    discussion:'YouTube menggunakan sistem KA (algoritma rekomendasi) yang mempelajari kebiasaan menonton setiap pengguna. KA menganalisis riwayat tontonan, durasi tonton, dan video yang disukai, kemudian merekomendasikan video serupa yang kemungkinan besar kamu sukai.'
+  },
+
+  // S32 – C3 / MOTS / PG – Penerjemah bahasa
+  {
+    id:32, level:'MOTS', topic:'Studi kasus: penerjemah bahasa', isPGK:false,
+    text:'Cara kerja aplikasi penerjemah bahasa berbasis KA (seperti Google Translate) adalah…',
+    options:[
+      {l:'A', t:'Mempekerjakan banyak penerjemah manusia yang bekerja 24 jam'},
+      {l:'B', t:'KA belajar dari miliaran contoh terjemahan untuk menerjemahkan teks baru'},
+      {l:'C', t:'Menggunakan kamus biasa yang dialihkan ke komputer'},
+      {l:'D', t:'Mengganti setiap kata satu per satu menggunakan kode rahasia'}
+    ],
+    answer:'B',
+    discussion:'Aplikasi penerjemah berbasis KA dilatih dengan miliaran pasangan kalimat dalam berbagai bahasa. KA mempelajari pola bahasa, konteks kalimat, dan arti kata sehingga bisa menghasilkan terjemahan yang lebih alami dan akurat.'
+  },
+
+  // S33 – C3 / MOTS / PGK – Penyortiran sampah KA
+  {
+    id:33, level:'MOTS', topic:'Studi kasus: penyortiran sampah', isPGK:true,
+    text:'🔷 PGK – Pilih 2 jawaban yang benar!\n\nRobot pemilah sampah berbasis KA dapat mengenali jenis sampah. Pernyataan yang BENAR tentang cara kerja robot tersebut adalah…',
+    options:[
+      {l:'A', t:'Robot menggunakan kamera (input visual) untuk melihat sampah'},
+      {l:'B', t:'Robot memilah sampah berdasarkan warna kesukaan programmernya'},
+      {l:'C', t:'KA mengklasifikasikan sampah berdasarkan ciri yang dipelajari dari data'},
+      {l:'D', t:'Robot hanya bisa bekerja jika ada manusia yang mengarahkan setiap saat'},
+      {l:'E', t:'Robot tidak butuh data latih apapun'}
+    ],
+    answers:['A','C'],
+    discussion:'Robot pemilah sampah KA bekerja dengan: (A) menggunakan kamera sebagai input visual untuk melihat dan mengenali sampah, dan (C) KA mengklasifikasikan jenis sampah berdasarkan ciri-ciri yang dipelajari dari data latih sebelumnya. B, D, E tidak tepat.'
+  },
+
+  /* ══ POLA & PREDIKSI DALAM DATA ══ */
+
+  // S34 – C3 / MOTS / PG – Prediksi cuaca
+  {
+    id:34, level:'MOTS', topic:'Pola & prediksi: cuaca', isPGK:false,
+    useImage:true, imageType:'cuaca',
+    text:'Perhatikan data cuaca selama seminggu!\n\n<excerpt>Senin: Cerah ☀️\nSelasa: Cerah ☀️\nRabu: Berawan ⛅\nKamis: Hujan 🌧️\nJumat: Hujan 🌧️\nSabtu: Hujan 🌧️</excerpt>\n\nBerdasarkan pola data di atas, prediksi KA untuk cuaca hari Minggu yang paling tepat adalah…',
+    options:[
+      {l:'A', t:'Cerah dan panas karena sudah terlalu lama hujan'},
+      {l:'B', t:'Bersalju karena suhu turun drastis'},
+      {l:'C', t:'Masih kemungkinan hujan berdasarkan tren data'},
+      {l:'D', t:'Tidak mungkin hujan sama sekali'}
+    ],
+    answer:'C',
+    discussion:'KA menganalisis tren data: 3 hari berturut-turut hujan. Berdasarkan pola ini, prediksi paling masuk akal adalah masih kemungkinan hujan pada hari Minggu. KA tidak bisa memastikan 100%, tetapi membuat prediksi berdasarkan pola yang ada.'
+  },
+
+  // S35 – C3 / MOTS / PG – Grafik sederhana
+  {
+    id:35, level:'MOTS', topic:'Pola & prediksi: grafik', isPGK:false,
+    useImage:true, imageType:'grafik',
+    text:'Sebuah KA menganalisis data penjualan es krim selama 4 bulan:\nJanuari: 100 cup, Februari: 150 cup, Maret: 200 cup, April: 250 cup.\n\nJika pola ini berlanjut, prediksi penjualan es krim pada bulan Mei adalah…',
+    options:[
+      {l:'A', t:'100 cup'},
+      {l:'B', t:'200 cup'},
+      {l:'C', t:'300 cup'},
+      {l:'D', t:'500 cup'}
+    ],
+    answer:'C',
+    discussion:'Polanya naik 50 cup setiap bulan: 100→150→200→250. Maka prediksi Mei = 250 + 50 = 300 cup. KA mengenali pola kenaikan linier ini dan menggunakannya untuk membuat prediksi bulan berikutnya.'
+  },
+
+  /* ══ ETIKA & KEAMANAN DATA ══ */
+
+  // S36 – C3 / MOTS / PG – Keamanan data pribadi
+  {
+    id:36, level:'MOTS', topic:'Etika & keamanan data', isPGK:false,
+    text:'Yang harus dilakukan untuk melindungi data pribadi saat menggunakan aplikasi berbasis KA adalah…',
+    options:[
+      {l:'A', t:'Membagikan kata sandi kepada semua teman agar mudah diingat'},
+      {l:'B', t:'Menggunakan aplikasi dari sumber yang tidak diketahui'},
+      {l:'C', t:'Membaca izin akses aplikasi sebelum menginstalnya'},
+      {l:'D', t:'Menggunakan kata sandi yang sama untuk semua akun'}
+    ],
+    answer:'C',
+    discussion:'Langkah penting menjaga keamanan data adalah membaca izin akses (permission) sebelum menginstal aplikasi. Misalnya, jika aplikasi kalkulator meminta izin mengakses kamera dan kontak, itu patut dicurigai. Membagikan kata sandi dan menggunakan kata sandi yang sama sangat berbahaya.'
+  },
+
+  // S37 – C3 / MOTS / PGK – Etika menggunakan KA
+  {
+    id:37, level:'MOTS', topic:'Etika & keamanan data (KA)', isPGK:true,
+    text:'🔷 PGK – Pilih 2 jawaban yang benar!\n\nTindakan yang ETIS dalam menggunakan hasil kerja KA adalah…',
+    options:[
+      {l:'A', t:'Menyebutkan bahwa teks atau gambar tersebut dibuat dengan bantuan KA'},
+      {l:'B', t:'Mengaku bahwa semua hasil KA adalah buatan sendiri'},
+      {l:'C', t:'Menggunakan hasil KA untuk membantu, bukan menggantikan kemampuan belajar'},
+      {l:'D', t:'Menyebarkan berita palsu yang dibuat KA untuk mengelabui orang'},
+      {l:'E', t:'Membuat video deepfake untuk memfitnah seseorang'}
+    ],
+    answers:['A','C'],
+    discussion:'Etika menggunakan KA: (A) jujur menyebutkan bahwa karya dibantu KA adalah bentuk integritas akademik dan profesional, dan (C) menggunakan KA sebagai alat bantu belajar, bukan pengganti kemampuan diri. B, D, E adalah tindakan tidak etis yang merugikan orang lain.'
+  },
+
+  /* ══ PERBANDINGAN MANUSIA & KA ══ */
+
+  // S38 – C3 / MOTS / PG – Kreativitas vs data
+  {
+    id:38, level:'MOTS', topic:'Kreativitas vs data', isPGK:false,
+    text:'Pernyataan yang TEPAT tentang perbandingan kemampuan manusia dan KA adalah…',
+    options:[
+      {l:'A', t:'KA lebih kreatif dari manusia karena memiliki lebih banyak data'},
+      {l:'B', t:'Manusia lebih unggul dalam perasaan, kreativitas, dan pemikiran kritis'},
+      {l:'C', t:'KA dapat merasakan sakit hati jika dikritik'},
+      {l:'D', t:'Manusia tidak bisa dikalahkan KA dalam kecepatan hitung'}
+    ],
+    answer:'B',
+    discussion:'Manusia memiliki keunggulan unik dalam hal perasaan emosional, kreativitas sejati, pemikiran kritis berbasis pengalaman hidup, dan kesadaran moral. KA unggul dalam kecepatan pengolahan data dan konsistensi, tetapi tidak memiliki kreativitas dan perasaan yang sesungguhnya.'
+  },
+
+  // S39 – C3 / MOTS / PGK – Kerja sama manusia & KA
+  {
+    id:39, level:'MOTS', topic:'Kerja sama manusia & KA', isPGK:true,
+    text:'🔷 PGK – Pilih 2 jawaban yang benar!\n\nManfaat KERJA SAMA antara manusia dan Kecerdasan Artifisial adalah…',
+    options:[
+      {l:'A', t:'Pekerjaan dapat diselesaikan lebih cepat dan akurat'},
+      {l:'B', t:'Manusia tidak perlu berpikir sama sekali lagi'},
+      {l:'C', t:'KA melengkapi kemampuan manusia dengan kecepatan dan ketepatan data'},
+      {l:'D', t:'Manusia menjadi sepenuhnya bergantung pada mesin'},
+      {l:'E', t:'KA dapat menggantikan semua aspek kehidupan manusia'}
+    ],
+    answers:['A','C'],
+    discussion:'Manfaat kerja sama manusia-KA: (A) pekerjaan lebih cepat dan akurat karena KA membantu proses yang membutuhkan kecepatan, dan (C) KA melengkapi kemampuan manusia dengan kecepatan dan ketepatan pengolahan data, sementara manusia memberikan pertimbangan etis dan kreatif.'
+  },
+
+  /* ══ APLIKASI KA DI KEHIDUPAN SEHARI-HARI ══ */
+
+  // S40 – C3 / HOTS / PG – Pilih aplikasi KA yang tepat
+  {
+    id:40, level:'HOTS', topic:'Aplikasi KA kehidupan sehari-hari', isPGK:false,
+    text:'Dinda ingin mencari rute perjalanan tercepat dari rumah ke sekolah dengan mempertimbangkan kondisi lalu lintas saat ini. Aplikasi berbasis KA yang PALING TEPAT digunakan adalah…',
+    options:[
+      {l:'A', t:'Aplikasi kamera untuk memotret jalan'},
+      {l:'B', t:'Aplikasi peta/navigasi seperti Google Maps yang menggunakan KA'},
+      {l:'C', t:'Aplikasi game untuk mengisi waktu perjalanan'},
+      {l:'D', t:'Aplikasi pengolah kata seperti Microsoft Word'}
+    ],
+    answer:'B',
+    discussion:'Google Maps dan aplikasi navigasi sejenisnya menggunakan KA untuk menganalisis data lalu lintas secara real-time, memprediksi kemacetan, dan menghitung rute tercepat. KA terus belajar dari data perjalanan jutaan pengguna untuk memberikan rekomendasi rute yang semakin akurat.'
+  }
+
+]; // END ALL_QUESTIONS
+
+/* ════════════════════════════════════
+   SVG ILLUSTRATIONS (offline)
+════════════════════════════════════ */
+const SVGS = {
+  robot_doctor: `<svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg" width="320" height="150">
+    <rect width="320" height="150" rx="10" fill="#EFF6FF"/>
+    <!-- Robot -->
+    <rect x="20" y="50" width="60" height="70" rx="8" fill="#3B82F6"/>
+    <rect x="30" y="30" width="40" height="30" rx="8" fill="#60A5FA"/>
+    <circle cx="42" cy="44" r="6" fill="#DBEAFE"/><circle cx="42" cy="44" r="3" fill="#1E40AF"/>
+    <circle cx="58" cy="44" r="6" fill="#DBEAFE"/><circle cx="58" cy="44" r="3" fill="#1E40AF"/>
+    <rect x="40" y="55" width="20" height="8" rx="3" fill="#93C5FD"/>
+    <rect x="10" y="55" width="12" height="35" rx="5" fill="#3B82F6"/>
+    <rect x="78" y="55" width="12" height="35" rx="5" fill="#3B82F6"/>
+    <rect x="28" y="118" width="16" height="24" rx="5" fill="#1E40AF"/>
+    <rect x="56" y="118" width="16" height="24" rx="5" fill="#1E40AF"/>
+    <text x="50" y="148" text-anchor="middle" font-family="Arial" font-size="9" fill="#1E40AF" font-weight="bold">🤖 KA Robot</text>
+    <!-- Doctor symbol -->
+    <rect x="145" y="40" width="50" height="70" rx="6" fill="#DCFCE7"/>
+    <text x="170" y="85" text-anchor="middle" font-family="Arial" font-size="28">🏥</text>
+    <text x="170" y="125" text-anchor="middle" font-family="Arial" font-size="10" fill="#166534" font-weight="bold">Bidang Kesehatan</text>
+    <!-- Arrow -->
+    <text x="125" y="82" font-family="Arial" font-size="20" fill="#1A6FC4">➡</text>
+    <!-- Result -->
+    <rect x="210" y="35" width="95" height="80" rx="8" fill="#F0FDF4"/>
+    <text x="257" y="60" text-anchor="middle" font-family="Arial" font-size="11" fill="#166534" font-weight="bold">Diagnosa ✅</text>
+    <text x="257" y="76" text-anchor="middle" font-family="Arial" font-size="9" fill="#374151">• Lebih akurat</text>
+    <text x="257" y="90" text-anchor="middle" font-family="Arial" font-size="9" fill="#374151">• Lebih cepat</text>
+    <text x="257" y="104" text-anchor="middle" font-family="Arial" font-size="9" fill="#374151">• Menghemat waktu</text>
+  </svg>`,
+
+  pola_angka: `<svg viewBox="0 0 300 100" xmlns="http://www.w3.org/2000/svg" width="300" height="100">
+    <rect width="300" height="100" rx="10" fill="#F5F3FF"/>
+    <text x="150" y="22" text-anchor="middle" font-family="Arial" font-size="12" fill="#7C3AED" font-weight="bold">🔢 Pola Bilangan</text>
+    <circle cx="30" cy="60" r="18" fill="#7C3AED"/><text x="30" y="65" text-anchor="middle" font-family="Arial" font-size="14" fill="white" font-weight="bold">2</text>
+    <circle cx="80" cy="60" r="18" fill="#7C3AED"/><text x="80" y="65" text-anchor="middle" font-family="Arial" font-size="14" fill="white" font-weight="bold">4</text>
+    <circle cx="130" cy="60" r="18" fill="#7C3AED"/><text x="130" y="65" text-anchor="middle" font-family="Arial" font-size="14" fill="white" font-weight="bold">6</text>
+    <circle cx="180" cy="60" r="18" fill="#7C3AED"/><text x="180" y="65" text-anchor="middle" font-family="Arial" font-size="14" fill="white" font-weight="bold">8</text>
+    <circle cx="230" cy="60" r="18" fill="#7C3AED"/><text x="230" y="65" text-anchor="middle" font-family="Arial" font-size="14" fill="white" font-weight="bold">10</text>
+    <circle cx="280" cy="60" r="18" fill="#E9D5FF" stroke="#7C3AED" stroke-width="2" stroke-dasharray="4"/>
+    <text x="280" y="65" text-anchor="middle" font-family="Arial" font-size="16" fill="#7C3AED" font-weight="bold">?</text>
+    <text x="55" y="48" text-anchor="middle" font-family="Arial" font-size="10" fill="#6D28D9">+2</text>
+    <text x="105" y="48" text-anchor="middle" font-family="Arial" font-size="10" fill="#6D28D9">+2</text>
+    <text x="155" y="48" text-anchor="middle" font-family="Arial" font-size="10" fill="#6D28D9">+2</text>
+    <text x="205" y="48" text-anchor="middle" font-family="Arial" font-size="10" fill="#6D28D9">+2</text>
+    <text x="255" y="48" text-anchor="middle" font-family="Arial" font-size="10" fill="#6D28D9">+2</text>
+    <text x="150" y="94" text-anchor="middle" font-family="Arial" font-size="9" fill="#7C3AED">KA mengenali pola untuk memprediksi bilangan berikutnya</text>
+  </svg>`,
+
+  klasifikasi: `<svg viewBox="0 0 310 140" xmlns="http://www.w3.org/2000/svg" width="310" height="140">
+    <rect width="310" height="140" rx="10" fill="#FFFBEB"/>
+    <text x="155" y="20" text-anchor="middle" font-family="Arial" font-size="11" fill="#92400E" font-weight="bold">🏷️ Klasifikasi Benda oleh KA</text>
+    <text x="40" y="42" text-anchor="middle" font-family="Arial" font-size="22">✏️</text>
+    <text x="90" y="42" text-anchor="middle" font-family="Arial" font-size="22">📚</text>
+    <text x="140" y="42" text-anchor="middle" font-family="Arial" font-size="22">📐</text>
+    <text x="190" y="42" text-anchor="middle" font-family="Arial" font-size="22">⚽</text>
+    <text x="250" y="42" text-anchor="middle" font-family="Arial" font-size="22">🎒</text>
+    <text x="155" y="62" text-anchor="middle" font-family="Arial" font-size="18" fill="#F59E0B">↓ KA Mengklasifikasikan ↓</text>
+    <rect x="15" y="72" width="165" height="55" rx="8" fill="#D1FAE5" stroke="#10B981" stroke-width="1.5"/>
+    <text x="97" y="90" text-anchor="middle" font-family="Arial" font-size="10" fill="#065F46" font-weight="bold">📝 Alat Tulis</text>
+    <text x="97" y="108" text-anchor="middle" font-family="Arial" font-size="12">✏️ 📚 📐</text>
+    <rect x="190" y="72" width="105" height="55" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+    <text x="242" y="90" text-anchor="middle" font-family="Arial" font-size="10" fill="#92400E" font-weight="bold">🎽 Lainnya</text>
+    <text x="242" y="108" text-anchor="middle" font-family="Arial" font-size="12">⚽ 🎒</text>
+    <text x="155" y="132" text-anchor="middle" font-family="Arial" font-size="8" fill="#6B7280">KA mengelompokkan berdasarkan ciri dan fungsi benda</text>
+  </svg>`,
+
+  cuaca: `<svg viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg" width="300" height="120">
+    <rect width="300" height="120" rx="10" fill="#F0F9FF"/>
+    <text x="150" y="18" text-anchor="middle" font-family="Arial" font-size="11" fill="#0369A1" font-weight="bold">📊 Data Cuaca Seminggu</text>
+    <text x="28" y="50" text-anchor="middle" font-family="Arial" font-size="11">☀️</text><text x="28" y="65" text-anchor="middle" font-family="Arial" font-size="8" fill="#374151">Sen</text>
+    <text x="64" y="50" text-anchor="middle" font-family="Arial" font-size="11">☀️</text><text x="64" y="65" text-anchor="middle" font-family="Arial" font-size="8" fill="#374151">Sel</text>
+    <text x="100" y="50" text-anchor="middle" font-family="Arial" font-size="11">⛅</text><text x="100" y="65" text-anchor="middle" font-family="Arial" font-size="8" fill="#374151">Rab</text>
+    <text x="136" y="50" text-anchor="middle" font-family="Arial" font-size="11">🌧️</text><text x="136" y="65" text-anchor="middle" font-family="Arial" font-size="8" fill="#374151">Kam</text>
+    <text x="172" y="50" text-anchor="middle" font-family="Arial" font-size="11">🌧️</text><text x="172" y="65" text-anchor="middle" font-family="Arial" font-size="8" fill="#374151">Jum</text>
+    <text x="208" y="50" text-anchor="middle" font-family="Arial" font-size="11">🌧️</text><text x="208" y="65" text-anchor="middle" font-family="Arial" font-size="8" fill="#374151">Sab</text>
+    <rect x="230" y="33" width="60" height="35" rx="6" fill="#E0F2FE" stroke="#0EA5E9" stroke-width="1.5" stroke-dasharray="4"/>
+    <text x="260" y="50" text-anchor="middle" font-family="Arial" font-size="11">❓</text>
+    <text x="260" y="62" text-anchor="middle" font-family="Arial" font-size="8" fill="#0369A1">Min?</text>
+    <text x="150" y="85" text-anchor="middle" font-family="Arial" font-size="9" fill="#0369A1" font-weight="bold">Tren: 3 hari berturut-turut hujan 🌧️→🌧️→🌧️</text>
+    <text x="150" y="100" text-anchor="middle" font-family="Arial" font-size="9" fill="#64748B">KA memprediksi berdasarkan pola tren data</text>
+    <rect x="14" y="72" width="270" height="1" fill="#BAE6FD"/>
+  </svg>`,
+
+  grafik: `<svg viewBox="0 0 290 130" xmlns="http://www.w3.org/2000/svg" width="290" height="130">
+    <rect width="290" height="130" rx="10" fill="#FFF7ED"/>
+    <text x="145" y="18" text-anchor="middle" font-family="Arial" font-size="11" fill="#92400E" font-weight="bold">📈 Penjualan Es Krim (cup)</text>
+    <line x1="30" y1="20" x2="30" y2="105" stroke="#94A3B8" stroke-width="1.5"/>
+    <line x1="30" y1="105" x2="275" y2="105" stroke="#94A3B8" stroke-width="1.5"/>
+    <!-- Bars -->
+    <rect x="45" y="65" width="35" height="40" rx="4" fill="#F59E0B"/><text x="62" y="60" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold" fill="#92400E">100</text><text x="62" y="118" text-anchor="middle" font-family="Arial" font-size="9" fill="#374151">Jan</text>
+    <rect x="100" y="45" width="35" height="60" rx="4" fill="#F59E0B"/><text x="117" y="40" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold" fill="#92400E">150</text><text x="117" y="118" text-anchor="middle" font-family="Arial" font-size="9" fill="#374151">Feb</text>
+    <rect x="155" y="25" width="35" height="80" rx="4" fill="#F59E0B"/><text x="172" y="20" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold" fill="#92400E">200</text><text x="172" y="118" text-anchor="middle" font-family="Arial" font-size="9" fill="#374151">Mar</text>
+    <rect x="210" y="5" width="35" height="100" rx="4" fill="#F59E0B"/><text x="227" y="0" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold" fill="#92400E">250</text><text x="227" y="118" text-anchor="middle" font-family="Arial" font-size="9" fill="#374151">Apr</text>
+    <!-- Prediction -->
+    <rect x="258" y="0" width="22" height="105" rx="4" fill="#FDE68A" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="4"/>
+    <text x="269" y="118" text-anchor="middle" font-family="Arial" font-size="9" fill="#92400E" font-weight="bold">Mei?</text>
+    <text x="269" y="78" text-anchor="middle" font-family="Arial" font-size="8" fill="#92400E" font-weight="bold">+50</text>
+  </svg>`
+};
+
+/* ════════════════════════════════════
+   APP STATE
+════════════════════════════════════ */
+const S = {
+  username:'', questions:[], answers:{},
+  doubts:new Set(), current:0,
+  timerSecs:90*60, timerInt:null, clockInt:null,
+  running:false, finished:false, darkMode:false, musicOn:false
+};
+
+const MOTIVATIONS = [
+  '🤖 Semangat! KA masa depan ada di tanganmu!',
+  '💡 Setiap soal adalah tantangan yang bisa kamu taklukkan!',
+  '🧠 Otak manusia + teknologi KA = kombinasi terbaik!',
+  '🔥 Fokus dan teliti, kamu pasti bisa!',
+  '🚀 Generasi cerdas memahami kecerdasan buatan!',
+  '⭐ Satu soal lagi, satu langkah menuju nilai sempurna!',
+  '💻 Pemrogram masa depan, teruslah berjuang!',
+  '🌟 Kamu lebih cerdas dari yang kamu kira!'
+];
+
+/* ════════════════════════════════════
+   UTILITIES
+════════════════════════════════════ */
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function showToast(msg,dur=2500){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),dur);
+}
+function toggleDark(){
+  S.darkMode=!S.darkMode;
+  document.body.classList.toggle('dark',S.darkMode);
+  showToast(S.darkMode?'🌙 Mode Gelap Aktif':'☀️ Mode Terang Aktif');
+}
+function togglePwd(){
+  const i=document.getElementById('inp-pass');
+  i.type=i.type==='password'?'text':'password';
+}
+function toggleFullscreen(){
+  if(!document.fullscreenElement){
+    document.documentElement.requestFullscreen().catch(()=>{});
+    showToast('⛶ Mode Layar Penuh');
+  } else {
+    document.exitFullscreen(); showToast('↙ Keluar Layar Penuh');
+  }
+}
+
+/* ════════════════════════════════════
+   CLOCK
+════════════════════════════════════ */
+function startClock(){
+  S.clockInt=setInterval(()=>{
+    const str=new Date().toLocaleTimeString('id-ID',{hour12:false});
+    ['clk-instr','clk-exam','clk-res'].forEach(id=>{
+      const el=document.getElementById(id);
+      if(el)el.textContent=str;
+    });
+  },1000);
+}
+
+/* ════════════════════════════════════
+   MUSIC
+════════════════════════════════════ */
+let _ctx=null;
+function toggleMusic(){
+  S.musicOn=!S.musicOn;
+  document.getElementById('btn-music').textContent=S.musicOn?'🔊':'🔇';
+  if(S.musicOn){playMusic();showToast('🎵 Musik Latar Aktif');}
+  else showToast('🔇 Musik Dimatikan');
+}
+function playMusic(){
+  try{
+    _ctx=new(window.AudioContext||window.webkitAudioContext)();
+    const notes=[261.63,329.63,392,349.23,293.66,261.63,329.63,392];
+    let i=0;
+    (function tick(){
+      if(!S.musicOn||!_ctx)return;
+      const o=_ctx.createOscillator(),g=_ctx.createGain();
+      o.connect(g);g.connect(_ctx.destination);
+      o.type='sine';o.frequency.value=notes[i%notes.length];
+      g.gain.setValueAtTime(.03,_ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,_ctx.currentTime+1.7);
+      o.start();o.stop(_ctx.currentTime+1.7);
+      i++;setTimeout(tick,2000);
+    })();
+  }catch(e){}
+}
+function playSound(t){
+  try{
+    const c=new(window.AudioContext||window.webkitAudioContext)();
+    const o=c.createOscillator(),g=c.createGain();
+    o.connect(g);g.connect(c.destination);
+    if(t==='click'){o.frequency.value=720;g.gain.value=.04;o.start();o.stop(c.currentTime+.09);}
+    else{o.frequency.value=440;g.gain.value=.07;o.start();o.stop(c.currentTime+.45);}
+  }catch(e){}
+}
+
+/* ════════════════════════════════════
+   LOGIN
+════════════════════════════════════ */
+function doLogin(){
+  const u=document.getElementById('inp-user').value.trim();
+  const p=document.getElementById('inp-pass').value;
+  const err=document.getElementById('login-err');
+  if(!u){showToast('⚠️ Masukkan nama kamu dulu!');return;}
+  if(p!=='123'){
+    err.style.display='block';
+    document.getElementById('inp-pass').value='';return;
+  }
+  err.style.display='none';
+  S.username=u;
+  document.getElementById('stu-nm').textContent=u;
+  document.getElementById('stu-av').textContent=u[0].toUpperCase();
+  document.getElementById('exam-hdr-name').textContent=u;
+  playSound('click');
+  showPage('page-instructions');
+  showToast(`👋 Selamat datang, ${u}!`);
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&document.getElementById('page-login').classList.contains('active'))doLogin();
+});
+document.getElementById('inp-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+/* ════════════════════════════════════
+   START EXAM
+════════════════════════════════════ */
+function startExam(){
+  // Shuffle questions; for each, shuffle options and remap answer key(s)
+  S.questions = shuffle(ALL_QUESTIONS).map(q=>{
+    if(q.isPGK){
+      // PGK: answers = array of letters
+      const correctTexts = q.answers.map(l => q.options.find(o=>o.l===l).t);
+      const shuffled = shuffle(q.options).map((o,i)=>({...o, l:['A','B','C','D','E'][i]}));
+      const newAnswers = correctTexts.map(ct => shuffled.find(o=>o.t===ct).l);
+      return {...q, options:shuffled, answers:newAnswers.sort()};
+    } else {
+      const correctText = q.options.find(o=>o.l===q.answer).t;
+      // PGK may have 5 options, PG has 4 – shuffle only 4 for PG
+      const shuffled = shuffle(q.options).map((o,i)=>({...o, l:['A','B','C','D'][i]}));
+      const newAnswer = shuffled.find(o=>o.t===correctText).l;
+      return {...q, options:shuffled, answer:newAnswer};
+    }
+  });
+  S.answers={};S.doubts=new Set();
+  S.current=0;S.timerSecs=90*60;
+  S.running=true;S.finished=false;
+  showPage('page-exam');
+  buildGrid();renderQ(0);startTimer();
+  setInterval(()=>{
+    if(S.running&&!S.finished)
+      document.getElementById('motiv-txt').textContent=MOTIVATIONS[Math.floor(Math.random()*MOTIVATIONS.length)];
+  },180000);
+  document.getElementById('motiv-txt').textContent=MOTIVATIONS[0];
+}
+
+/* ════════════════════════════════════
+   TIMER
+════════════════════════════════════ */
+function startTimer(){
+  S.timerInt=setInterval(()=>{
+    S.timerSecs--;
+    const m=Math.floor(S.timerSecs/60),sec=S.timerSecs%60;
+    const el=document.getElementById('timer-disp');
+    el.textContent=`${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+    el.classList.toggle('warn',S.timerSecs<=300);
+    if(S.timerSecs<=0){clearInterval(S.timerInt);finishExam();}
+  },1000);
+}
+
+/* ════════════════════════════════════
+   RENDER QUESTION
+════════════════════════════════════ */
+function getImgHTML(q){
+  if(!q.useImage||!SVGS[q.imageType])return'';
+  const caps={
+    robot_doctor:'🤖 Ilustrasi: KA di Bidang Kesehatan',
+    pola_angka:'🔢 Ilustrasi: Pola Bilangan',
+    klasifikasi:'🏷️ Ilustrasi: Klasifikasi Benda',
+    cuaca:'📊 Ilustrasi: Data Cuaca',
+    grafik:'📈 Ilustrasi: Grafik Penjualan'
+  };
+  return`<div class="q-img-wrap">${SVGS[q.imageType]}<div class="img-cap">${caps[q.imageType]||''}</div></div>`;
+}
+
+function isAnswered(q){
+  const a=S.answers[q.id];
+  if(!a)return false;
+  if(q.isPGK)return Array.isArray(a)&&a.length===2;
+  return !!a;
+}
+
+function renderQ(idx){
+  const q=S.questions[idx];
+  const panel=document.getElementById('q-panel');
+  const nav=document.getElementById('exam-nav');
+
+  let txt=q.text.replace(/\n/g,'<br>');
+  txt=txt.replace(/<excerpt>([\s\S]*?)<\/excerpt>/g,(_,i)=>`<div class="excerpt">${i.replace(/\n/g,'<br>')}</div>`);
+
+  // Build options
+  const curAns=S.answers[q.id];
+  const optsHTML = q.options.map(o=>{
+    let isSel;
+    if(q.isPGK) isSel = Array.isArray(curAns)&&curAns.includes(o.l);
+    else isSel = curAns===o.l;
+    return`<div class="opt-item${isSel?' selected':''}" onclick="selectAns('${o.l}',${q.id})">
+      <div class="opt-letter">${o.l}</div>
+      <div>${o.t}</div>
+    </div>`;
+  }).join('');
+
+  const pgkBadge = q.isPGK?'<span class="pgk-badge">🔷 PGK</span>':'';
+  const pgkNote  = q.isPGK?'<div class="pgk-q-note">⚡ Soal PGK: Pilih <strong>2 jawaban yang benar!</strong></div>':'';
+
+  const html=`<div class="q-card" id="qcard">
+    <div class="q-hdr">
+      <div class="q-num-badge">Soal ${idx+1} / ${S.questions.length}</div>
+      <div class="badges-wrap">
+        <span class="lvl-badge lvl-${q.level}">${q.level}</span>
+        ${pgkBadge}
+      </div>
+    </div>
+    ${getImgHTML(q)}
+    ${pgkNote}
+    <div class="q-text">${txt}</div>
+    <div class="opts-list">${optsHTML}</div>
+    <div class="disc-box" id="disc-main">
+      <div class="disc-title">💡 Pembahasan</div>
+      <div class="disc-txt">${q.discussion}</div>
+    </div>
+  </div>`;
+
+  const old=document.getElementById('qcard');
+  if(old)old.remove();
+  const el=document.createElement('div');
+  el.innerHTML=html;
+  panel.insertBefore(el.firstElementChild,nav);
+  panel.scrollTop=0;
+
+  // Update doubt buttons
+  const db=S.doubts.has(q.id);
+  ['btn-doubt','btn-doubt-m'].forEach(id=>{
+    const b=document.getElementById(id);
+    if(!b)return;
+    b.classList.toggle('active',db);
+    b.textContent=db?'🚩 Ragu-Ragu ✓':'🚩 Ragu-Ragu';
+  });
+
+  updateProgress();updateGrid();
+}
+
+/* ════════════════════════════════════
+   SELECT ANSWER
+   PG: single letter; PGK: toggle in array (max 2)
+════════════════════════════════════ */
+function selectAns(letter, qId){
+  const q=S.questions.find(x=>x.id===qId);
+  if(q.isPGK){
+    let arr=Array.isArray(S.answers[qId])?[...S.answers[qId]]:[];
+    if(arr.includes(letter)){
+      arr=arr.filter(x=>x!==letter); // deselect
+    } else {
+      if(arr.length<2) arr.push(letter);
+      else{ showToast('⚡ Maksimal 2 pilihan untuk soal PGK!'); return; }
+    }
+    S.answers[qId]=arr.sort();
+  } else {
+    S.answers[qId]=letter;
+  }
+  playSound('click');
+  const idx=S.questions.findIndex(x=>x.id===qId);
+  renderQ(idx);
+}
+
+/* ════════════════════════════════════
+   NAVIGATION
+════════════════════════════════════ */
+function nextQ(){
+  if(S.current<S.questions.length-1){S.current++;playSound('click');renderQ(S.current);}
+  else confirmFinish();
+}
+function prevQ(){
+  if(S.current>0){S.current--;playSound('click');renderQ(S.current);}
+}
+function goToQ(i){S.current=i;playSound('click');renderQ(i);}
+function toggleDoubt(){
+  const q=S.questions[S.current];
+  if(S.doubts.has(q.id)){S.doubts.delete(q.id);showToast('✅ Tanda ragu-ragu dihapus');}
+  else{S.doubts.add(q.id);showToast('🚩 Soal ditandai ragu-ragu');}
+  renderQ(S.current);
+}
+
+/* ════════════════════════════════════
+   QUESTION GRID
+════════════════════════════════════ */
+function buildGrid(){
+  ['q-grid','mob-grid'].forEach((gid,mi)=>{
+    const g=document.getElementById(gid);g.innerHTML='';
+    S.questions.forEach((q,i)=>{
+      const b=document.createElement('button');
+      b.className='qb';b.textContent=i+1;
+      b.id=`qb${mi?'m':'d'}-${i}`;
+      if(mi)b.style.cssText='width:24px;height:24px;font-size:.68rem';
+      b.onclick=()=>goToQ(i);
+      g.appendChild(b);
+    });
+  });
+}
+
+function updateGrid(){
+  S.questions.forEach((q,i)=>{
+    [false,true].forEach(m=>{
+      const b=document.getElementById(`qb${m?'m':'d'}-${i}`);
+      if(!b)return;
+      b.className='qb';
+      if(i===S.current){ b.classList.add('cur'); return; }
+      if(S.doubts.has(q.id)){ b.classList.add('dbt'); return; }
+      if(isAnswered(q)){ b.classList.add(q.isPGK?'pgk':'ans'); }
+    });
+  });
+  const answered=S.questions.filter(q=>isAnswered(q)).length;
+  document.getElementById('sb-ans').textContent=answered;
+  document.getElementById('sb-una').textContent=S.questions.length-answered;
+  document.getElementById('sb-dbt').textContent=S.doubts.size;
+}
+
+function updateProgress(){
+  const answered=S.questions.filter(q=>isAnswered(q)).length;
+  const pct=Math.round(answered/S.questions.length*100);
+  document.getElementById('prog-bar').style.width=pct+'%';
+  document.getElementById('prog-lbl').textContent=`Dijawab ${answered} dari ${S.questions.length} soal (${pct}%)`;
+}
+
+/* ════════════════════════════════════
+   CONFIRM & FINISH
+════════════════════════════════════ */
+function confirmFinish(){
+  const una=S.questions.filter(q=>!isAnswered(q)).length;
+  document.getElementById('modal-ttl').textContent='Selesaikan Ujian?';
+  document.getElementById('modal-msg').textContent=
+    una>0?`Masih ada ${una} soal yang belum dijawab. Yakin ingin menyelesaikan ujian?`
+         :'Semua soal sudah dijawab. Siap menyelesaikan ujian?';
+  document.getElementById('modal-ok-btn').onclick=finishExam;
+  document.getElementById('modal-confirm').classList.add('show');
+}
+function closeModal(){
+  document.getElementById('modal-confirm').classList.remove('show');
+}
+function finishExam(){
+  closeModal();
+  clearInterval(S.timerInt);
+  S.running=false;S.finished=true;
+  playSound('submit');
+  buildResults();
+  showPage('page-results');
+}
+
+/* ════════════════════════════════════
+   SCORING
+   PG: 1 poin jika benar
+   PGK: 1 poin jika KEDUA jawaban benar (all-or-nothing)
+════════════════════════════════════ */
+function checkAnswer(q){
+  const a=S.answers[q.id];
+  if(!a)return false;
+  if(q.isPGK){
+    if(!Array.isArray(a)||a.length!==2)return false;
+    return q.answers.every(x=>a.includes(x))&&a.every(x=>q.answers.includes(x));
+  }
+  return a===q.answer;
+}
+
+/* ════════════════════════════════════
+   BUILD RESULTS
+════════════════════════════════════ */
+function buildResults(){
+  let cor=0,wrg=0,una=0;
+  S.questions.forEach(q=>{
+    const a=S.answers[q.id];
+    if(!a||(Array.isArray(a)&&a.length===0))una++;
+    else if(checkAnswer(q))cor++;
+    else wrg++;
+  });
+  const score=Math.round(cor/S.questions.length*100);
+  let pred,motiv;
+  if(score>=90){pred='🏆 Sangat Baik';motiv='🌟 Luar biasa! Kamu benar-benar generasi penerus teknologi yang hebat!';launchConfetti();}
+  else if(score>=75){pred='⭐ Baik';motiv='👍 Keren! Kamu sudah memahami KA dengan baik. Terus belajar!';}
+  else if(score>=60){pred='📖 Cukup';motiv='💪 Lumayan! Pelajari lagi materi yang belum dikuasai. Semangat!';}
+  else{pred='📚 Perlu Belajar Lagi';motiv='🌱 Jangan menyerah! Teknologi KA menarik untuk dipelajari. Coba lagi ya!';}
+
+  document.getElementById('r-score').textContent=score;
+  document.getElementById('r-pred').textContent=pred;
+  document.getElementById('r-name').textContent=S.username;
+  document.getElementById('r-motiv').textContent=motiv;
+  document.getElementById('r-date').textContent=new Date().toLocaleString('id-ID',{dateStyle:'full',timeStyle:'short'});
+  document.getElementById('r-total').textContent=S.questions.length;
+  document.getElementById('r-cor').textContent=cor;
+  document.getElementById('r-wrg').textContent=wrg;
+  document.getElementById('r-pct').textContent=score+'%';
+
+  const mxH=100,tot=S.questions.length;
+  document.getElementById('cb-ok').style.height=Math.max(4,(cor/tot)*mxH)+'px';
+  document.getElementById('cb-bad').style.height=Math.max(4,(wrg/tot)*mxH)+'px';
+  document.getElementById('cb-una').style.height=Math.max(4,(una/tot)*mxH)+'px';
+  document.getElementById('cv-ok').textContent=cor;
+  document.getElementById('cv-bad').textContent=wrg;
+  document.getElementById('cv-una').textContent=una;
+
+  let rnk=JSON.parse(localStorage.getItem('psat_ka_rank')||'[]');
+  rnk.push({name:S.username,score});
+  rnk.sort((a,b)=>b.score-a.score);
+  rnk=rnk.slice(0,10);
+  localStorage.setItem('psat_ka_rank',JSON.stringify(rnk));
+  buildRank(rnk,score);
+  buildDisc();
+}
+
+function getGrade(s){
+  if(s>=90)return'🏆 Sangat Baik';
+  if(s>=75)return'⭐ Baik';
+  if(s>=60)return'📖 Cukup';
+  return'📚 Perlu Belajar';
+}
+
+function buildRank(rnk,curScore){
+  const tb=document.getElementById('rank-body');tb.innerHTML='';
+  rnk.forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    const isMe=r.name===S.username&&r.score===curScore;
+    if(isMe)tr.classList.add('me');
+    const cls=i===0?'g':i===1?'s':i===2?'b':'';
+    tr.innerHTML=`<td><span class="rnum ${cls}">${i+1}</span></td>
+      <td>${r.name}${isMe?' ← Kamu':''}</td>
+      <td><strong>${r.score}</strong></td>
+      <td>${getGrade(r.score)}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function buildDisc(){
+  const dl=document.getElementById('disc-list');dl.innerHTML='';
+  S.questions.forEach((q,i)=>{
+    const isOk=checkAnswer(q);
+    const ua=S.answers[q.id];
+    const d=document.createElement('div');d.className='disc-item';
+
+    // Get answer text(s)
+    let uaTxt,correctTxt;
+    if(q.isPGK){
+      const answered=Array.isArray(ua)&&ua.length?ua:[];
+      uaTxt=answered.length?answered.map(l=>`${l}. ${q.options.find(o=>o.l===l)?.t||''}`).join(' & '):'Tidak dijawab';
+      correctTxt=q.answers.map(l=>`${l}. ${q.options.find(o=>o.l===l)?.t||''}`).join(' & ');
+    } else {
+      uaTxt=ua?`${ua}. ${q.options.find(o=>o.l===ua)?.t||''}`:'Tidak dijawab';
+      correctTxt=`${q.answer}. ${q.options.find(o=>o.l===q.answer)?.t||''}`;
+    }
+
+    let qPreview=q.text.replace(/<excerpt>[\s\S]*?<\/excerpt>/g,'[Teks]').replace(/<br>/g,' ').replace(/\n/g,' ');
+    if(qPreview.length>85)qPreview=qPreview.substring(0,85)+'…';
+
+    d.innerHTML=`<div class="disc-item-hdr">
+      <div class="dq-num">No.${i+1}</div>
+      ${q.isPGK?'<div class="dq-pgk">PGK</div>':''}
+      <div class="dq-txt">${qPreview}</div>
+      <div>${isOk?'✅':ua?'❌':'⬜'}</div>
+    </div>
+    <div class="ans-row">
+      <span class="ans-badge ya${isOk?' ok':''}">Jawabanmu: ${uaTxt}</span>
+      ${!isOk?`<span class="ans-badge ca">Benar: ${correctTxt}</span>`:''}
+    </div>
+    <div class="disc-expl">💡 ${q.discussion}</div>`;
+    dl.appendChild(d);
+  });
+}
+
+/* ════════════════════════════════════
+   CONFETTI
+════════════════════════════════════ */
+function launchConfetti(){
+  const wrap=document.getElementById('confetti-wrap');
+  const cols=['#1a6fc4','#7c3aed','#06b6d4','#f59e0b','#10b981','#ef4444','#a78bfa','#fbbf24'];
+  wrap.innerHTML='';
+  for(let i=0;i<90;i++){
+    const p=document.createElement('div');p.className='cp';
+    p.style.cssText=`left:${Math.random()*100}%;background:${cols[Math.floor(Math.random()*cols.length)]};width:${5+Math.random()*9}px;height:${5+Math.random()*9}px;border-radius:${Math.random()>.5?'50%':'2px'};animation-duration:${2+Math.random()*3}s;animation-delay:${Math.random()*2}s`;
+    wrap.appendChild(p);
+  }
+  setTimeout(()=>wrap.innerHTML='',7000);
+}
+
+/* ════════════════════════════════════
+   RETRY & ANTI-REFRESH
+════════════════════════════════════ */
+function retryExam(){
+  if(!confirm('Ulangi ujian dari awal? Progress saat ini akan hilang.'))return;
+  S.answers={};S.doubts=new Set();
+  showPage('page-instructions');
+}
+
+window.addEventListener('beforeunload',e=>{
+  if(S.running&&!S.finished){
+    e.preventDefault();
+    return(e.returnValue='Ujian masih berlangsung! Yakin ingin meninggalkan halaman?');
+  }
+});
+
+/* ════════════════════════════════════
+   INIT
+════════════════════════════════════ */
+window.addEventListener('load',()=>{
+  startClock();
+  setTimeout(()=>document.getElementById('ld-screen').classList.add('hidden'),2400);
+});
+</script>
+</body>
+</html>
